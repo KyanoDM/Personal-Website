@@ -17,23 +17,58 @@
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kyano De Maertelaere | Web Developer &amp; IT-generalist</title>
-    <meta name="description" content="Portfolio van Kyano De Maertelaere: web developer en IT-generalist. Webapplicaties bouwen, workflows automatiseren en systemen (ERP, Odoo, SharePoint) inrichten voor klanten. Afgestudeerd Graduaat Programmeren aan Howest Brugge.">
+    <meta name="description" content="Kyano De Maertelaere, web developer en IT-generalist. Ik bouw webapplicaties, automatiseer workflows en richt ERP-, Odoo- en SharePoint-systemen in.">
+    <meta name="author" content="Kyano De Maertelaere">
+    <meta name="robots" content="index, follow, max-image-preview:large">
     <link rel="canonical" href="https://kyanodm.be/">
     <meta name="theme-color" content="#0a0a0c">
 
     <!-- Open Graph -->
     <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Kyano De Maertelaere">
     <meta property="og:url" content="https://kyanodm.be/">
     <meta property="og:title" content="Kyano De Maertelaere | Web Developer & IT-generalist">
-    <meta property="og:description" content="Portfolio van Kyano De Maertelaere: web developer en IT-generalist. Webapplicaties bouwen, workflows automatiseren en systemen (ERP, Odoo, SharePoint) inrichten voor klanten.">
+    <meta property="og:description" content="Web developer en IT-generalist. Ik bouw webapplicaties, automatiseer workflows en richt systemen (ERP, Odoo, SharePoint) in voor klanten.">
     <meta property="og:image" content="https://kyanodm.be/img/portret.jpg">
+    <meta property="og:image:width" content="900">
+    <meta property="og:image:height" content="900">
+    <meta property="og:image:alt" content="Portret van Kyano De Maertelaere">
     <meta property="og:locale" content="nl_BE">
 
     <!-- Twitter -->
-    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Kyano De Maertelaere | Web Developer & IT-generalist">
-    <meta name="twitter:description" content="Portfolio van Kyano De Maertelaere: web developer en IT-generalist. Webapplicaties bouwen, workflows automatiseren en systemen (ERP, Odoo, SharePoint) inrichten voor klanten.">
+    <meta name="twitter:description" content="Web developer en IT-generalist. Ik bouw webapplicaties, automatiseer workflows en richt systemen (ERP, Odoo, SharePoint) in voor klanten.">
     <meta name="twitter:image" content="https://kyanodm.be/img/portret.jpg">
+    <meta name="twitter:image:alt" content="Portret van Kyano De Maertelaere">
+
+    <!-- Gestructureerde gegevens voor zoekmachines -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "WebSite",
+                "@id": "https://kyanodm.be/#website",
+                "url": "https://kyanodm.be/",
+                "name": "Kyano De Maertelaere",
+                "inLanguage": "nl-BE"
+            },
+            {
+                "@type": "Person",
+                "@id": "https://kyanodm.be/#kyano",
+                "name": "Kyano De Maertelaere",
+                "url": "https://kyanodm.be/",
+                "image": "https://kyanodm.be/img/portret.jpg",
+                "jobTitle": "Web developer en IT-generalist",
+                "description": "Web developer en IT-generalist die webapplicaties bouwt, workflows automatiseert en systemen (ERP, Odoo, SharePoint) inricht voor klanten.",
+                "alumniOf": { "@type": "CollegeOrUniversity", "name": "Howest Brugge" },
+                "knowsAbout": ["Webontwikkeling", "JavaScript", "C#", "Python", "Firebase", "SharePoint", "Odoo", "AI en automatisatie"],
+                "sameAs": ["https://github.com/KyanoDM"]
+            }
+        ]
+    }
+    </script>
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-9Z9WMKZRE1"></script>
@@ -48,10 +83,22 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600&display=swap">
-    <link rel="stylesheet" href="css/bootstrap.css">
-    <link rel="stylesheet" href="css/home.css?v=1">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Hero-afbeelding meteen ophalen (het is het grootste element boven de vouw) -->
+    <link rel="preload" as="image" href="img/portret-900.webp" imagesrcset="img/portret-480.webp 480w, img/portret-900.webp 900w"
+        imagesizes="(max-width: 860px) 320px, 416px" fetchpriority="high">
+
+    <!-- Eigen stijl: wel blokkerend, zodat de pagina niet verspringt -->
+    <link rel="stylesheet" href="css/bootstrap-home.min.css?v=1">
+    <link rel="stylesheet" href="css/home.css?v=4">
+
+    <!-- Lettertypes en iconen blokkeren het tonen van de pagina niet (tekst verschijnt eerst met een reserve-lettertype) -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600&display=swap">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    </noscript>
     <link rel="icon" href="img/logo.png" type="image/png">
 </head>
 
@@ -105,7 +152,8 @@
                         </div>
                     </div>
                     <figure class="hero-portrait reveal" style="--d: .25s">
-                        <img src="img/portret.jpg" alt="Kyano De Maertelaere" width="900" height="900" fetchpriority="high">
+                        <img src="img/portret-900.webp" srcset="img/portret-480.webp 480w, img/portret-900.webp 900w"
+                            sizes="(max-width: 860px) 320px, 416px" alt="Kyano De Maertelaere, web developer en IT-generalist" width="900" height="900" fetchpriority="high" decoding="async">
                     </figure>
                 </div>
             </div>
@@ -383,7 +431,8 @@
                     <!-- AchieveDex -->
                     <article class="project-card spot reveal">
                         <div class="project-image-wrapper">
-                            <img src="img/achievedex.png" class="project-image" alt="AchieveDex" width="2539" height="1299" loading="lazy">
+                            <img src="img/achievedex-1200.webp" srcset="img/achievedex-640.webp 640w, img/achievedex-1200.webp 1200w"
+                                sizes="(min-width: 992px) 66vw, 100vw" class="project-image" alt="Screenshot van AchieveDex, een dashboard voor Steam-achievements" width="1200" height="614" loading="lazy" decoding="async">
                         </div>
                         <div class="project-content">
                             <span class="project-num">01</span>
@@ -406,7 +455,8 @@
                     <!-- Gym Progress App -->
                     <article class="project-card spot reveal" style="--d: .08s">
                         <div class="project-image-wrapper">
-                            <img src="img/gymapp.png" class="project-image" alt="Gym Progress App" width="2559" height="1439" loading="lazy">
+                            <img src="img/gymapp-1200.webp" srcset="img/gymapp-640.webp 640w, img/gymapp-1200.webp 1200w"
+                                sizes="(min-width: 992px) 33vw, (min-width: 641px) 50vw, 100vw" class="project-image" alt="Screenshot van de Gym Progress App" width="1200" height="675" loading="lazy" decoding="async">
                         </div>
                         <div class="project-content">
                             <span class="project-num">02</span>
@@ -429,7 +479,8 @@
                     <!-- 3D Portfolio -->
                     <article class="project-card spot reveal">
                         <div class="project-image-wrapper">
-                            <img src="img/Portfolio.png" class="project-image" alt="3D Portfolio" width="1509" height="930" loading="lazy">
+                            <img src="img/portfolio-1200.webp" srcset="img/portfolio-640.webp 640w, img/portfolio-1200.webp 1200w"
+                                sizes="(min-width: 992px) 33vw, (min-width: 641px) 50vw, 100vw" class="project-image" alt="Screenshot van het interactieve 3D-portfolio" width="1200" height="740" loading="lazy" decoding="async">
                         </div>
                         <div class="project-content">
                             <span class="project-num">03</span>
@@ -450,7 +501,8 @@
                     <!-- Lotus -->
                     <article class="project-card spot reveal" style="--d: .08s">
                         <div class="project-image-wrapper">
-                            <img src="img/Lotus.png" class="project-image" alt="Lotus Project" width="2549" height="1298" loading="lazy">
+                            <img src="img/lotus-1200.webp" srcset="img/lotus-640.webp 640w, img/lotus-1200.webp 1200w"
+                                sizes="(min-width: 992px) 33vw, (min-width: 641px) 50vw, 100vw" class="project-image" alt="Screenshot van het Lotus-project" width="1200" height="611" loading="lazy" decoding="async">
                         </div>
                         <div class="project-content">
                             <span class="project-num">04</span>
@@ -471,7 +523,8 @@
                     <!-- Burrow -->
                     <article class="project-card spot reveal" id="burrowCard" style="--d: .16s">
                         <div class="project-image-wrapper">
-                            <img src="img/BurrowLogo.png" class="project-image" alt="Burrow Mobile App" width="1280" height="720" loading="lazy">
+                            <img src="img/burrow-1200.webp" srcset="img/burrow-640.webp 640w, img/burrow-1200.webp 1200w"
+                                sizes="(min-width: 992px) 33vw, (min-width: 641px) 50vw, 100vw" class="project-image" alt="Burrow, een mobiele app voor buurtcommunity's" width="1200" height="675" loading="lazy" decoding="async">
                         </div>
                         <div class="project-content">
                             <span class="project-num">05</span>
@@ -648,12 +701,10 @@
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-    <script src="js/home.js?v=1"></script>
-    <script src="js/konami.js"></script>
+    <!-- Alle scripts defer: ze blokkeren het opbouwen van de pagina niet. Firebase wordt pas door konami.js geladen als het nodig is. -->
+    <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script defer src="js/home.js?v=2"></script>
+    <script defer src="js/konami.js?v=2"></script>
 </body>
 
 </html>
