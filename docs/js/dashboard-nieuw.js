@@ -38,45 +38,7 @@
         timer = setTimeout(function () { enhance(document); }, 150);
     }
 
-    // Paneel met tabs (Doelen / YouTube / Gym): één tegelijk zichtbaar, laatst gekozen tab wordt onthouden
-    function initTabs() {
-        var tabs = Array.prototype.slice.call(document.querySelectorAll('.extra-tab'));
-        if (!tabs.length) return;
-        var KEY = 'nieuw:extraTab';
-        var ids = tabs.map(function (t) { return t.getAttribute('data-panel'); });
-
-        function show(id, focus) {
-            tabs.forEach(function (t) {
-                var on = t.getAttribute('data-panel') === id;
-                t.classList.toggle('active', on);
-                t.setAttribute('aria-selected', on ? 'true' : 'false');
-                t.tabIndex = on ? 0 : -1;
-                if (on && focus) t.focus();
-            });
-            document.querySelectorAll('.extra > .dash-section').forEach(function (s) {
-                s.classList.toggle('is-hidden', s.id !== id);
-            });
-            try { localStorage.setItem(KEY, id); } catch (e) { }
-        }
-
-        tabs.forEach(function (t, i) {
-            t.addEventListener('click', function () { show(t.getAttribute('data-panel')); });
-            // Pijltjestoetsen wisselen van tab
-            t.addEventListener('keydown', function (e) {
-                if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-                e.preventDefault();
-                var next = (i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length;
-                show(ids[next], true);
-            });
-        });
-
-        var saved = null;
-        try { saved = localStorage.getItem(KEY); } catch (e) { }
-        show(ids.indexOf(saved) >= 0 ? saved : ids[0]);
-    }
-
     function start() {
-        initTabs();
         enhance(document);
         var target = document.getElementById('dashboard');
         if (target && 'MutationObserver' in window) {
