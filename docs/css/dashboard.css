@@ -14,13 +14,13 @@
     --font-display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
     --font-body: 'Inter', 'Segoe UI', system-ui, sans-serif;
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
-    --green: #10b981;
-    --green-glow: rgba(16, 185, 129, 0.15);
+    --green: var(--accent);   /* naam blijft, maar afgevinkt = accentkleur */
+    --green-glow: var(--accent-glow);
     --heat-0: #1a1a22;
-    --heat-1: #064e3b;
-    --heat-2: #047857;
-    --heat-3: #10b981;
-    --heat-4: #34d399;
+    --heat-1: #4a2219;
+    --heat-2: #8f3b27;
+    --heat-3: #e0583a;
+    --heat-4: #ff8466;
     --ink: 255, 255, 255;
     color-scheme: dark;
 }
@@ -39,10 +39,10 @@
     --accent-glow: rgba(217, 67, 31, 0.1);
     --on-accent: #ffffff;
     --heat-0: #e8e4dc;
-    --heat-1: #bbf7d0;
-    --heat-2: #6ee7b7;
-    --heat-3: #10b981;
-    --heat-4: #047857;
+    --heat-1: #ffd9cf;
+    --heat-2: #ffb5a1;
+    --heat-3: #f27a5c;
+    --heat-4: #d9431f;
     --ink: 15, 23, 42;
     color-scheme: light;
 }
@@ -1785,7 +1785,7 @@ html {
 
 .today-habit.done {
     background: var(--green-glow);
-    border-color: rgba(16, 185, 129, 0.45);
+    border-color: var(--accent);
 }
 
 .today-habit.done .today-check {
@@ -2300,4 +2300,9 @@ select:focus-visible,
 .timer-card:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
+}
+
+/* "Laatste 3 maanden" (heatmap) alleen op een groot scherm */
+@media (max-width: 980px) {
+    .heatmap-wrapper { display: none; }
 }

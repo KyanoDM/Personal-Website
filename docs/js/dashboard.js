@@ -872,16 +872,16 @@
 
     function chartTheme() {
         if (currentTheme() === 'light') {
-            return { grid: 'rgba(15,23,42,0.08)', tick: '#6b7288', legend: '#1a1d2b', tipBg: '#ffffff', tipBorder: 'rgba(15,23,42,0.15)', tipText: '#1a1d2b' };
+            return { grid: 'rgba(40,30,20,0.08)', tick: '#6f6a62', legend: '#1b1713', tipBg: '#ffffff', tipBorder: 'rgba(40,30,20,0.15)', tipText: '#1b1713', trend: '#1b1713', goal: 'rgba(90,80,70,0.55)' };
         }
-        return { grid: 'rgba(255,255,255,0.05)', tick: '#71717a', legend: '#e4e4e7', tipBg: '#1a1d27', tipBorder: 'rgba(255,255,255,0.1)', tipText: '#e4e4e7' };
+        return { grid: 'rgba(255,255,255,0.05)', tick: '#8b8b96', legend: '#f3f1ec', tipBg: '#1a1a22', tipBorder: 'rgba(255,255,255,0.1)', tipText: '#f3f1ec', trend: '#f3f1ec', goal: 'rgba(178,178,188,0.6)' };
     }
 
     function applyTheme(theme) {
         document.documentElement.setAttribute('data-theme', theme);
         try { localStorage.setItem('theme', theme); } catch (e) { }
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', theme === 'light' ? '#f2f3f8' : '#0a0b10');
+        if (meta) meta.setAttribute('content', theme === 'light' ? '#f6f3ee' : '#0a0a0c');
         var btn = document.getElementById('themeToggle');
         if (btn) {
             btn.querySelector('i').className = theme === 'light' ? 'fas fa-moon' : 'fas fa-sun';
@@ -897,6 +897,10 @@
             o.plugins.tooltip.backgroundColor = c.tipBg;
             o.plugins.tooltip.borderColor = c.tipBorder;
             o.plugins.tooltip.titleColor = o.plugins.tooltip.bodyColor = c.tipText;
+            // Trend- en doellijn wisselen mee met de lichte/donkere modus
+            var ds = weightChart.data.datasets;
+            if (ds[1]) ds[1].borderColor = c.trend;
+            if (ds[2]) ds[2].borderColor = c.goal;
             weightChart.update();
         }
     }
@@ -916,8 +920,8 @@
             {
                 label: 'Gewicht',
                 data: scalePoints,
-                borderColor: 'rgba(59, 130, 246, 0.5)',
-                backgroundColor: 'rgba(59, 130, 246, 0.8)',
+                borderColor: 'rgba(255, 107, 74, 0.5)',
+                backgroundColor: 'rgba(255, 107, 74, 0.9)',
                 pointRadius: 4,
                 pointHoverRadius: 6,
                 showLine: false,
@@ -926,7 +930,7 @@
             {
                 label: 'Trend',
                 data: trendPoints,
-                borderColor: '#22c55e',
+                borderColor: chartTheme().trend,
                 borderWidth: 2.5,
                 pointRadius: 0,
                 tension: 0.3,
@@ -941,7 +945,7 @@
                     { x: scalePoints[0].x, y: weightGoalKg },
                     { x: scalePoints[scalePoints.length - 1].x, y: weightGoalKg }
                 ],
-                borderColor: 'rgba(255, 107, 74, 0.6)',
+                borderColor: chartTheme().goal,
                 borderWidth: 1.5,
                 borderDash: [6, 4],
                 pointRadius: 0,
