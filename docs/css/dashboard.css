@@ -2306,3 +2306,24 @@ select:focus-visible,
 @media (max-width: 980px) {
     .heatmap-wrapper { display: none; }
 }
+
+/* Mobiel: kaartkoppen met alleen een icoonknop (Tatjana, Gym, To-Do, Tellers, Doelen)
+   houden de knop rechts naast de titel in plaats van eronder */
+@media (max-width: 640px) {
+    #herSection .section-head,
+    #gymProgressSection .section-head,
+    #todoSection .section-head,
+    #timersSection .section-head,
+    #goalsSection .section-head {
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: nowrap;
+    }
+    #herSection .section-head h2,
+    #gymProgressSection .section-head h2,
+    #todoSection .section-head h2,
+    #timersSection .section-head h2,
+    #goalsSection .section-head h2 {
+        min-width: 0;
+    }
+}
