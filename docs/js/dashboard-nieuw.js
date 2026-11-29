@@ -38,7 +38,36 @@
         timer = setTimeout(function () { enhance(document); }, 150);
     }
 
+    // Snelmenu: markeer de groep waar je nu bent (hooguit één keer per frame)
+    function initRail() {
+        var links = Array.prototype.slice.call(document.querySelectorAll('#rail a[data-target]'));
+        if (!links.length) return;
+        var bands = links.map(function (a) { return document.getElementById(a.getAttribute('data-target')); });
+        var ticking = false;
+
+        function update() {
+            ticking = false;
+            var line = window.innerHeight * 0.4;
+            var current = 0;
+            bands.forEach(function (b, i) {
+                if (b && b.getBoundingClientRect().top <= line) current = i;
+            });
+            // Helemaal bovenaan staat de begroeting: nog niets actief
+            var atTop = window.scrollY < 60;
+            links.forEach(function (a, i) {
+                var on = !atTop && i === current;
+                a.classList.toggle('active', on);
+                if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+            });
+        }
+        window.addEventListener('scroll', function () {
+            if (!ticking) { ticking = true; requestAnimationFrame(update); }
+        }, { passive: true });
+        update();
+    }
+
     function start() {
+        initRail();
         enhance(document);
         var target = document.getElementById('dashboard');
         if (target && 'MutationObserver' in window) {

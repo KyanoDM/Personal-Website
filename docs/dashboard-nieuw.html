@@ -17,7 +17,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="css/bootstrap.css">
     <link rel="stylesheet" href="css/dashboard.css?v=31">
-    <link rel="stylesheet" href="css/dashboard-nieuw.css?v=1">
+    <link rel="stylesheet" href="css/dashboard-nieuw.css?v=2">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700&display=swap">
     <link rel="icon" href="img/logo.png" type="image/png">
@@ -40,6 +40,14 @@
     </div>
 
     <div id="dashboard" class="dashboard-container" style="display: none;">
+        <!-- Snelmenu: springt naar een groep -->
+        <nav class="rail" id="rail" aria-label="Snel naar">
+            <a href="#band-vandaag" data-target="band-vandaag" data-label="Vandaag" aria-label="Vandaag"><i class="fas fa-sun"></i></a>
+            <a href="#band-voortgang" data-target="band-voortgang" data-label="Voortgang" aria-label="Voortgang"><i class="fas fa-chart-line"></i></a>
+            <a href="#band-content" data-target="band-content" data-label="Content" aria-label="Content"><i class="fas fa-play"></i></a>
+            <a href="#band-persoonlijk" data-target="band-persoonlijk" data-label="Persoonlijk" aria-label="Persoonlijk"><i class="fas fa-heart"></i></a>
+        </nav>
+
         <header class="dashboard-header">
             <div class="header-left">
                 <h1><span class="brand-dot" aria-hidden="true"></span>Dashboard</h1>
@@ -73,6 +81,12 @@
         </div>
 
         <main class="dashboard-main">
+            <!-- Kopjes die de kaarten groeperen (volgorde en plek regelt dashboard-nieuw.css) -->
+            <h2 class="band" id="band-vandaag" data-n="01">Vandaag</h2>
+            <h2 class="band" id="band-voortgang" data-n="02">Voortgang</h2>
+            <h2 class="band" id="band-content" data-n="03">Content</h2>
+            <h2 class="band" id="band-persoonlijk" data-n="04">Persoonlijk</h2>
+
             <div class="dashboard-col">
 
                 <!-- Habit Tracker -->
@@ -500,7 +514,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/ical.js@1.5.0/build/ical.min.js"></script>
     <script src="js/dashboard.js?v=41"></script>
-    <script src="js/dashboard-nieuw.js?v=1"></script>
+    <script src="js/dashboard-nieuw.js?v=2"></script>
 </body>
 
 </html>
