@@ -941,7 +941,7 @@
                     { x: scalePoints[0].x, y: weightGoalKg },
                     { x: scalePoints[scalePoints.length - 1].x, y: weightGoalKg }
                 ],
-                borderColor: 'rgba(99, 102, 241, 0.5)',
+                borderColor: 'rgba(255, 107, 74, 0.6)',
                 borderWidth: 1.5,
                 borderDash: [6, 4],
                 pointRadius: 0,

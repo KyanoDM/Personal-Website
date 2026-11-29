@@ -2,8 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /dashboard
 Disallow: /dashboard.html
-Disallow: /dashboard-nieuw
-Disallow: /dashboard-nieuw.html
 Disallow: /wereld
 Disallow: /wereld.html
 Disallow: /qr-auth.html
