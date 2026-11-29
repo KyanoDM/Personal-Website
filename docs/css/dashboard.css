@@ -2372,3 +2372,11 @@ select:focus-visible,
     vector-effect: non-scaling-stroke;
     opacity: 0.85;
 }
+
+/* Groep van doelen (bv. Calisthenics) met meetbare onderdelen */
+.goal-group > .goal-mbar { margin-top: 0.45rem; }
+.goal-sub-measure { display: block; padding: 0.55rem 0; }
+.goal-sub-measure + .goal-sub-measure { border-top: 1px solid var(--border); }
+.goal-sub-measure .goal-row .goal-name { font-size: 0.88rem; }
+.goal-sub-measure .goal-spark { height: 18px; }
+.goal-subs .goal-mbar, .goal-subs .goal-mbar-fill { height: 6px; }

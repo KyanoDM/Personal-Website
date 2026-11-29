@@ -352,6 +352,8 @@ async function handleGetGoals(env, url) {
             direction: p.Richting?.select?.name || 'omhoog',
             format: p.Formaat?.select?.name || 'getal',
             unit: (p.Eenheid?.rich_text || []).map((t) => t.plain_text).join(''),
+            // Doelen met dezelfde groepsnaam (bv. Calisthenics) worden onder één kop getoond
+            group: (p.Groep?.rich_text || []).map((t) => t.plain_text).join('').trim(),
             history: history[page.id] || [],
         };
     }));

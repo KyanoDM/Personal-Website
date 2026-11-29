@@ -2266,20 +2266,68 @@
             (subId ? ' data-sub="' + subId + '"' : '') + '>' + (checked ? '<i class="fas fa-check"></i>' : '') + '</div>';
     }
 
+    // Doelen met dezelfde groepsnaam (bv. Calisthenics) worden één kaart met onderdelen
+    function buildGoalItems(goals) {
+        var items = [], groups = {};
+        goals.forEach(function (g) {
+            if (g.group) {
+                if (!groups[g.group]) { groups[g.group] = { title: g.group, children: [] }; items.push(groups[g.group]); }
+                groups[g.group].children.push(g);
+            } else {
+                items.push(g);
+            }
+        });
+        return items;
+    }
+
+    function itemProgress(it) {
+        if (it.children) {
+            return it.children.reduce(function (s, c) { return s + goalProgress(c); }, 0) / it.children.length;
+        }
+        return goalProgress(it);
+    }
+
+    function itemStatus(it) {
+        if (!it.children) return goalStatusOf(it);
+        var st = it.children.map(goalStatusOf);
+        if (st.every(function (s) { return s === 'Gehaald'; })) return 'Gehaald';
+        if (st.some(function (s) { return s !== 'Niet gestart'; }) || itemProgress(it) > 0) return 'Bezig';
+        return 'Niet gestart';
+    }
+
+    function groupHtml(it) {
+        var st = itemStatus(it);
+        var pct = Math.round(itemProgress(it) * 100);
+        var doneN = it.children.filter(function (c) { return goalStatusOf(c) === 'Gehaald'; }).length;
+        return '<div class="goal-item goal-group' + (st === 'Gehaald' ? ' is-done' : '') + '">' +
+            '<div class="goal-row"><span class="goal-name">' + escapeHtml(it.title) + '</span>' +
+            '<span class="goal-count">' + doneN + '/' + it.children.length + ' · ' + pct + '%</span></div>' +
+            '<div class="goal-mbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><div class="goal-mbar-fill" style="width:' + pct + '%"></div></div>' +
+            '<div class="goal-subs">' + it.children.map(function (c) {
+                var cdone = goalStatusOf(c) === 'Gehaald';
+                var inner = (c.target !== null && c.target !== undefined)
+                    ? measureHtml(c)
+                    : '<div class="goal-row">' + goalCheckHtml(cdone, c.id) + '<span class="goal-name">' + escapeHtml(c.note || c.title) + '</span></div>';
+                return '<div class="goal-sub goal-sub-measure' + (cdone ? ' is-done' : '') + '">' + inner + '</div>';
+            }).join('') + '</div></div>';
+    }
+
     function renderGoals(goals) {
         currentGoals = goals;
-        var done = goals.filter(function (g) { return goalStatusOf(g) === 'Gehaald'; }).length;
-        // Balk: een doel met subdoelen telt voor het deel dat af is (1 van 4 = 25% van dat doel)
-        var progress = goals.reduce(function (sum, g) { return sum + goalProgress(g); }, 0);
-        var pct = goals.length ? Math.round(progress / goals.length * 100) : 0;
-        // Doelen met subdoelen onderaan (zet 'concat' om voor bovenaan)
-        var ordered = goals.filter(function (g) { return !(g.subgoals && g.subgoals.length); })
-            .concat(goals.filter(function (g) { return g.subgoals && g.subgoals.length; }));
+        var items = buildGoalItems(goals);
+        var done = items.filter(function (it) { return itemStatus(it) === 'Gehaald'; }).length;
+        // Balk: elk soort doel telt voor het deel dat af is (1 van 4 onderdelen = 25% van die groep)
+        var progress = items.reduce(function (sum, it) { return sum + itemProgress(it); }, 0);
+        var pct = items.length ? Math.round(progress / items.length * 100) : 0;
+        // Groepen en doelen met subdoelen onderaan (zet 'concat' om voor bovenaan)
+        var isBig = function (it) { return !!it.children || !!(it.subgoals && it.subgoals.length); };
+        var ordered = items.filter(function (it) { return !isBig(it); }).concat(items.filter(isBig));
         document.getElementById('goalsTitle').textContent = 'Doelen ' + GOALS_YEAR;
-        document.getElementById('goalsCount').textContent = done + ' van ' + goals.length;
+        document.getElementById('goalsCount').textContent = done + ' van ' + items.length;
         document.getElementById('goalsBarFill').style.width = pct + '%';
         document.getElementById('goalsBar').setAttribute('aria-valuenow', pct);
         document.getElementById('goalsList').innerHTML = ordered.map(function (g) {
+            if (g.children) return groupHtml(g);
             var st = goalStatusOf(g);
             var html = '<div class="goal-item' + (st === 'Gehaald' ? ' is-done' : '') + '">';
             if (g.target !== null && g.target !== undefined) {
