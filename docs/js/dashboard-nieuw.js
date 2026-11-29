@@ -38,36 +38,45 @@
         timer = setTimeout(function () { enhance(document); }, 150);
     }
 
-    // Snelmenu: markeer de groep waar je nu bent (hooguit één keer per frame)
-    function initRail() {
-        var links = Array.prototype.slice.call(document.querySelectorAll('#rail a[data-target]'));
-        if (!links.length) return;
-        var bands = links.map(function (a) { return document.getElementById(a.getAttribute('data-target')); });
-        var ticking = false;
+    // Paneel met tabs (Doelen / YouTube / Gym): één tegelijk zichtbaar, laatst gekozen tab wordt onthouden
+    function initTabs() {
+        var tabs = Array.prototype.slice.call(document.querySelectorAll('.extra-tab'));
+        if (!tabs.length) return;
+        var KEY = 'nieuw:extraTab';
+        var ids = tabs.map(function (t) { return t.getAttribute('data-panel'); });
 
-        function update() {
-            ticking = false;
-            var line = window.innerHeight * 0.4;
-            var current = 0;
-            bands.forEach(function (b, i) {
-                if (b && b.getBoundingClientRect().top <= line) current = i;
+        function show(id, focus) {
+            tabs.forEach(function (t) {
+                var on = t.getAttribute('data-panel') === id;
+                t.classList.toggle('active', on);
+                t.setAttribute('aria-selected', on ? 'true' : 'false');
+                t.tabIndex = on ? 0 : -1;
+                if (on && focus) t.focus();
             });
-            // Helemaal bovenaan staat de begroeting: nog niets actief
-            var atTop = window.scrollY < 60;
-            links.forEach(function (a, i) {
-                var on = !atTop && i === current;
-                a.classList.toggle('active', on);
-                if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+            document.querySelectorAll('.extra > .dash-section').forEach(function (s) {
+                s.classList.toggle('is-hidden', s.id !== id);
             });
+            try { localStorage.setItem(KEY, id); } catch (e) { }
         }
-        window.addEventListener('scroll', function () {
-            if (!ticking) { ticking = true; requestAnimationFrame(update); }
-        }, { passive: true });
-        update();
+
+        tabs.forEach(function (t, i) {
+            t.addEventListener('click', function () { show(t.getAttribute('data-panel')); });
+            // Pijltjestoetsen wisselen van tab
+            t.addEventListener('keydown', function (e) {
+                if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+                e.preventDefault();
+                var next = (i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length;
+                show(ids[next], true);
+            });
+        });
+
+        var saved = null;
+        try { saved = localStorage.getItem(KEY); } catch (e) { }
+        show(ids.indexOf(saved) >= 0 ? saved : ids[0]);
     }
 
     function start() {
-        initRail();
+        initTabs();
         enhance(document);
         var target = document.getElementById('dashboard');
         if (target && 'MutationObserver' in window) {

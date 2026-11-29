@@ -17,7 +17,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="css/bootstrap.css">
     <link rel="stylesheet" href="css/dashboard.css?v=31">
-    <link rel="stylesheet" href="css/dashboard-nieuw.css?v=2">
+    <link rel="stylesheet" href="css/dashboard-nieuw.css?v=3">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700&display=swap">
     <link rel="icon" href="img/logo.png" type="image/png">
@@ -40,13 +40,6 @@
     </div>
 
     <div id="dashboard" class="dashboard-container" style="display: none;">
-        <!-- Snelmenu: springt naar een groep -->
-        <nav class="rail" id="rail" aria-label="Snel naar">
-            <a href="#band-vandaag" data-target="band-vandaag" data-label="Vandaag" aria-label="Vandaag"><i class="fas fa-sun"></i></a>
-            <a href="#band-voortgang" data-target="band-voortgang" data-label="Voortgang" aria-label="Voortgang"><i class="fas fa-chart-line"></i></a>
-            <a href="#band-content" data-target="band-content" data-label="Content" aria-label="Content"><i class="fas fa-play"></i></a>
-            <a href="#band-persoonlijk" data-target="band-persoonlijk" data-label="Persoonlijk" aria-label="Persoonlijk"><i class="fas fa-heart"></i></a>
-        </nav>
 
         <header class="dashboard-header">
             <div class="header-left">
@@ -81,16 +74,8 @@
         </div>
 
         <main class="dashboard-main">
-            <!-- Kopjes die de kaarten groeperen (volgorde en plek regelt dashboard-nieuw.css) -->
-            <h2 class="band" id="band-vandaag" data-n="01">Vandaag</h2>
-            <h2 class="band" id="band-voortgang" data-n="02">Voortgang</h2>
-            <h2 class="band" id="band-content" data-n="03">Content</h2>
-            <h2 class="band" id="band-persoonlijk" data-n="04">Persoonlijk</h2>
-
-            <div class="dashboard-col">
-
-                <!-- Habit Tracker -->
-                <section class="dash-section" id="habitsSection">
+            <!-- Dagelijks: groot en altijd zichtbaar -->
+            <section class="dash-section" id="habitsSection">
                     <div class="section-head">
                         <h2><i class="fas fa-check-circle me-2"></i>Habits</h2>
                         <div class="week-nav">
@@ -124,8 +109,21 @@
 
                 </section>
 
-                <!-- Weight Tracker -->
-                <section class="dash-section" id="weightSection">
+            <section class="dash-section" id="todoSection">
+                <div class="section-head">
+                    <h2><i class="fas fa-list-check me-2"></i>To-Do</h2>
+                    <button id="clearDoneTodos" class="btn-icon" title="Taken vernieuwen (synct met Notion)" aria-label="Taken vernieuwen"><i class="fas fa-rotate-right"></i></button>
+                </div>
+                <div id="todoList"></div>
+                <div class="todo-input-row">
+                    <input type="text" id="todoInput" class="form-control dash-input" placeholder="Nieuwe taak...">
+                    <button id="addTodoBtn" class="btn-accent" style="padding:0.5rem 0.9rem">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+            </section>
+
+            <section class="dash-section" id="weightSection">
                     <div class="section-head">
                         <h2><i class="fas fa-weight-scale me-2"></i>Gewicht</h2>
                         <div class="range-toggle" id="weightRange">
@@ -151,8 +149,7 @@
                     </div>
                 </section>
 
-                <!-- Tellers (dagen sinds / tot) -->
-                <section class="dash-section timers-section" id="timersSection">
+            <section class="dash-section timers-section" id="timersSection">
                     <div class="section-head">
                         <h2><i class="fas fa-hourglass-half me-2"></i>Tellers</h2>
                         <button id="addTimerBtn" class="btn-icon" title="Nieuwe teller" aria-label="Nieuwe teller"><i class="fas fa-plus"></i></button>
@@ -160,7 +157,40 @@
                     <div class="timer-grid" id="timerGrid"></div>
                 </section>
 
-                <!-- Doelen (jaarbalk, Notion) -->
+            <section class="dash-section her-section" id="herSection">
+                    <div class="section-head">
+                        <h2><span id="herIcon" class="me-2"><i class="fas fa-heart"></i></span><span id="herTitle">Tatjana</span></h2>
+                        <div class="d-flex gap-2">
+                            <button id="herEditBtn" class="btn-icon" title="Bewerken" aria-label="Bewerken"><i class="fas fa-pen"></i></button>
+                            <button id="addHerTimerBtn" class="btn-icon" title="Nieuwe teller" aria-label="Nieuwe teller"><i class="fas fa-plus"></i></button>
+                        </div>
+                    </div>
+                    <div class="her-body">
+                        <div class="her-photo-wrap">
+                            <div class="her-photo sk" id="herPhotoBox"><i class="fas fa-heart"></i></div>
+                            <div class="her-overlay" id="herMini"></div>
+                        </div>
+                        <div class="timer-grid her-grid" id="herGrid"></div>
+                    </div>
+                </section>
+
+            <section class="dash-section notepad-open" id="notepadSection">
+                <div class="section-head" id="notepadToggle">
+                    <h2><i class="fas fa-note-sticky me-2"></i>Kladblok</h2>
+                    <span id="notepadStatus" class="text-dim" style="font-size:0.7rem"></span>
+                </div>
+                <div id="notepadContent">
+                    <textarea id="notepadArea" class="notepad-area" rows="1" placeholder="Schrijf hier notities..."></textarea>
+                </div>
+            </section>
+
+            <!-- Zelden nodig: samen in één klein paneel met tabs -->
+            <div class="extra" id="extra">
+                <div class="extra-tabs" role="tablist" aria-label="Extra">
+                    <button type="button" class="extra-tab" role="tab" data-panel="goalsSection" aria-selected="true"><i class="fas fa-bullseye"></i>Doelen</button>
+                    <button type="button" class="extra-tab" role="tab" data-panel="youtubeSection" aria-selected="false"><i class="fab fa-youtube"></i>YouTube</button>
+                    <button type="button" class="extra-tab" role="tab" data-panel="gymProgressSection" aria-selected="false"><i class="fas fa-dumbbell"></i>Gym</button>
+                </div>
                 <section class="dash-section" id="goalsSection">
                     <div class="section-head">
                         <h2><i class="fas fa-bullseye me-2"></i><span id="goalsTitle">Doelen</span></h2>
@@ -170,12 +200,6 @@
                     <div id="goalsList"></div>
                 </section>
 
-            </div>
-            <div class="dashboard-col">
-
-            <!-- YouTube en Tatjana naast elkaar (op brede schermen) -->
-            <div class="yt-row">
-                <!-- YouTube Section -->
                 <section class="dash-section" id="youtubeSection">
                     <div class="section-head">
                         <div class="channel-header">
@@ -202,60 +226,13 @@
 
                 </section>
 
-                <!-- Voor haar: naam, foto's en tellers -->
-                <section class="dash-section her-section" id="herSection">
-                    <div class="section-head">
-                        <h2><span id="herIcon" class="me-2"><i class="fas fa-heart"></i></span><span id="herTitle">Tatjana</span></h2>
-                        <div class="d-flex gap-2">
-                            <button id="herEditBtn" class="btn-icon" title="Bewerken" aria-label="Bewerken"><i class="fas fa-pen"></i></button>
-                            <button id="addHerTimerBtn" class="btn-icon" title="Nieuwe teller" aria-label="Nieuwe teller"><i class="fas fa-plus"></i></button>
-                        </div>
-                    </div>
-                    <div class="her-body">
-                        <div class="her-photo-wrap">
-                            <div class="her-photo sk" id="herPhotoBox"><i class="fas fa-heart"></i></div>
-                            <div class="her-overlay" id="herMini"></div>
-                        </div>
-                        <div class="timer-grid her-grid" id="herGrid"></div>
-                    </div>
-                </section>
-            </div>
-
-            <!-- Notepad (altijd open, groeit mee met de tekst) -->
-            <section class="dash-section notepad-open" id="notepadSection">
-                <div class="section-head" id="notepadToggle">
-                    <h2><i class="fas fa-note-sticky me-2"></i>Kladblok</h2>
-                    <span id="notepadStatus" class="text-dim" style="font-size:0.7rem"></span>
-                </div>
-                <div id="notepadContent">
-                    <textarea id="notepadArea" class="notepad-area" rows="1" placeholder="Schrijf hier notities..."></textarea>
-                </div>
-            </section>
-
-            <!-- Gym Progress (from Gym-Progress-App) -->
-            <section class="dash-section" id="gymProgressSection">
+                <section class="dash-section" id="gymProgressSection">
                 <div class="section-head">
                     <h2><i class="fas fa-dumbbell me-2"></i>Gym Progress</h2>
                     <a href="https://gym.kyanodm.be" target="_blank" rel="noopener" class="btn-icon" title="Gym App openen"><i class="fas fa-plus"></i></a>
                 </div>
                 <div id="gymProgressContent"><div class="gym-layout"><div class="gym-cover sk"></div><div class="gym-progress-info"><div class="gym-progress-title"><span class="sk sk-text" style="width:130px">&nbsp;</span></div><div class="gym-progress-stats"><span class="gym-stat"><span class="sk sk-text" style="width:56px">&nbsp;</span></span><span class="gym-stat"><span class="sk sk-text" style="width:76px">&nbsp;</span></span><span class="gym-stat"><span class="sk sk-text" style="width:60px">&nbsp;</span></span></div><div class="gym-progress-desc"><span class="sk sk-text" style="width:92%">&nbsp;</span><br><span class="sk sk-text" style="width:70%">&nbsp;</span></div></div></div></div>
             </section>
-
-            <!-- Todo List -->
-            <section class="dash-section" id="todoSection">
-                <div class="section-head">
-                    <h2><i class="fas fa-list-check me-2"></i>To-Do</h2>
-                    <button id="clearDoneTodos" class="btn-icon" title="Taken vernieuwen (synct met Notion)" aria-label="Taken vernieuwen"><i class="fas fa-rotate-right"></i></button>
-                </div>
-                <div id="todoList"></div>
-                <div class="todo-input-row">
-                    <input type="text" id="todoInput" class="form-control dash-input" placeholder="Nieuwe taak...">
-                    <button id="addTodoBtn" class="btn-accent" style="padding:0.5rem 0.9rem">
-                        <i class="fas fa-plus"></i>
-                    </button>
-                </div>
-            </section>
-
             </div>
         </main>
     </div>
@@ -514,7 +491,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/ical.js@1.5.0/build/ical.min.js"></script>
     <script src="js/dashboard.js?v=41"></script>
-    <script src="js/dashboard-nieuw.js?v=2"></script>
+    <script src="js/dashboard-nieuw.js?v=3"></script>
 </body>
 
 </html>
