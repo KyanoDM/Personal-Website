@@ -118,6 +118,11 @@
             return;
         }
         if (t.closest('.todo-check')) { play('done'); return; }
+        if ((el = t.closest('.goal-save'))) {
+            var inp = el.closest('form') && el.closest('form').querySelector('input');
+            if (inp && inp.value.trim()) play('save');
+            return;
+        }
         if (t.closest('#addTodoBtn')) { if (hasValue('todoInput')) play('add'); return; }
         if (t.closest('#saveWeight')) { if (hasValue('weightInput')) play('save'); return; }
         if (t.closest('#confirmAddHabit')) { if (hasValue('habitNameInput')) play('add'); return; }

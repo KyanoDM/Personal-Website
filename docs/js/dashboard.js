@@ -2160,7 +2160,100 @@
     var GOALS_YEAR = 2027;
     var currentGoals = [];
 
+    // ── Meetbare doelen: een doel met een streefgetal (geld, tijd, ...) heeft een invoerveld ──
+    function clamp01(x) { return Math.max(0, Math.min(1, x)); }
+    function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+    function fmtTime(sec) {
+        sec = Math.round(sec);
+        return Math.floor(sec / 3600) + ':' + pad2(Math.floor(sec % 3600 / 60)) + ':' + pad2(sec % 60);
+    }
+
+    function fmtValue(g, v) {
+        if (v === null || v === undefined) return '–';
+        if (g.format === 'tijd') return fmtTime(v);
+        if (g.format === 'euro') return new Intl.NumberFormat('nl-BE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(v);
+        return new Intl.NumberFormat('nl-BE', { maximumFractionDigits: 2 }).format(v) + (g.unit ? ' ' + g.unit : '');
+    }
+
+    // Tekst uit het invoerveld naar een getal. Tijd: "2:05:30" (u:mm:ss) of "1:58" (u:mm). Geld/getal: "3.200,50", "3200", "€ 3200".
+    function parseGoalValue(g, text) {
+        text = String(text || '').trim();
+        if (!text) return null;
+        if (g.format === 'tijd') {
+            var p = text.split(':').map(Number);
+            if (p.length < 2 || p.length > 3 || p.some(function (x) { return isNaN(x) || x < 0; })) return null;
+            var h = p[0], m = p[1], s = p.length === 3 ? p[2] : 0;
+            if (m >= 60 || s >= 60) return null;
+            return h * 3600 + m * 60 + s;
+        }
+        var t = text.replace(/[€\s]/g, '');
+        if (t.indexOf(',') >= 0) t = t.replace(/\./g, '').replace(',', '.');
+        else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
+        var n = parseFloat(t);
+        return isFinite(n) ? n : null;
+    }
+
+    // 0..1: hoe ver ben je van het begin naar het doel?
+    function measureProgress(g) {
+        if (g.current === null || g.current === undefined) return 0;
+        if (g.direction === 'omlaag') {
+            if (g.current <= g.target) return 1;
+            var s = (g.start !== null && g.start !== undefined) ? g.start : g.current;
+            return s <= g.target ? 0 : clamp01((s - g.current) / (s - g.target));
+        }
+        var s0 = (g.start !== null && g.start !== undefined) ? g.start : 0;
+        if (g.target === s0) return g.current >= g.target ? 1 : 0;
+        return clamp01((g.current - s0) / (g.target - s0));
+    }
+
+    function measureStatus(g) {
+        if (g.current === null || g.current === undefined) return 'Niet gestart';
+        var reached = g.direction === 'omlaag' ? g.current <= g.target : g.current >= g.target;
+        return reached ? 'Gehaald' : 'Bezig';
+    }
+
+    // Eén getal 0..1 voor elk soort doel (voor de totaalbalk)
+    function goalProgress(g) {
+        if (g.target !== null && g.target !== undefined) return measureProgress(g);
+        if (g.subgoals && g.subgoals.length) {
+            return g.subgoals.filter(function (x) { return x.checked; }).length / g.subgoals.length;
+        }
+        return g.status === 'Gehaald' ? 1 : 0;
+    }
+
+    // Klein lijntje van alle eerdere updates
+    function sparkline(g) {
+        var h = g.history || [];
+        if (h.length < 2) return '';
+        var vals = h.map(function (x) { return x.v; });
+        var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+        var span = max - min || 1;
+        var pts = h.map(function (x, i) {
+            return (i / (h.length - 1) * 100).toFixed(1) + ',' + (22 - (x.v - min) / span * 20).toFixed(1);
+        }).join(' ');
+        return '<svg class="goal-spark" viewBox="0 0 100 24" preserveAspectRatio="none" role="img" aria-label="Verloop: ' +
+            h.length + ' updates, van ' + escapeHtml(fmtValue(g, vals[0])) + ' naar ' + escapeHtml(fmtValue(g, vals[vals.length - 1])) + '">' +
+            '<polyline points="' + pts + '"></polyline></svg>';
+    }
+
+    function measureHtml(g) {
+        var pct = Math.round(measureProgress(g) * 100);
+        var hint = g.format === 'tijd' ? 'u:mm:ss' : (g.format === 'euro' ? '€' : (g.unit || 'getal'));
+        return '<div class="goal-row"><span class="goal-name">' + escapeHtml(g.note || g.title) + '</span>' +
+            '<span class="goal-count">' + pct + '%</span></div>' +
+            '<div class="goal-measure">' +
+            '<div class="goal-mbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><div class="goal-mbar-fill" style="width:' + pct + '%"></div></div>' +
+            '<div class="goal-mline">' +
+            '<span class="goal-mvals"><strong>' + escapeHtml(fmtValue(g, g.current)) + '</strong> / ' + escapeHtml(fmtValue(g, g.target)) + '</span>' +
+            '<form class="goal-form" data-goal="' + g.id + '" autocomplete="off">' +
+            '<input class="dash-input goal-input" type="text" inputmode="' + (g.format === 'tijd' ? 'text' : 'decimal') + '" placeholder="' + escapeHtml(hint) + '" aria-label="Nieuwe waarde voor ' + escapeHtml(g.title) + '">' +
+            '<button class="btn-accent goal-save" type="submit" title="Opslaan" aria-label="Waarde opslaan"><i class="fas fa-check"></i></button>' +
+            '</form></div>' + sparkline(g) + '</div>';
+    }
+
     function goalStatusOf(g) {
+        if (g.target !== null && g.target !== undefined) return measureStatus(g);
         if (g.subgoals && g.subgoals.length) {
             var d = g.subgoals.filter(function (x) { return x.checked; }).length;
             return d === g.subgoals.length ? 'Gehaald' : (d > 0 ? 'Bezig' : 'Niet gestart');
@@ -2177,12 +2270,7 @@
         currentGoals = goals;
         var done = goals.filter(function (g) { return goalStatusOf(g) === 'Gehaald'; }).length;
         // Balk: een doel met subdoelen telt voor het deel dat af is (1 van 4 = 25% van dat doel)
-        var progress = goals.reduce(function (sum, g) {
-            if (g.subgoals && g.subgoals.length) {
-                return sum + g.subgoals.filter(function (x) { return x.checked; }).length / g.subgoals.length;
-            }
-            return sum + (g.status === 'Gehaald' ? 1 : 0);
-        }, 0);
+        var progress = goals.reduce(function (sum, g) { return sum + goalProgress(g); }, 0);
         var pct = goals.length ? Math.round(progress / goals.length * 100) : 0;
         // Doelen met subdoelen onderaan (zet 'concat' om voor bovenaan)
         var ordered = goals.filter(function (g) { return !(g.subgoals && g.subgoals.length); })
@@ -2194,7 +2282,9 @@
         document.getElementById('goalsList').innerHTML = ordered.map(function (g) {
             var st = goalStatusOf(g);
             var html = '<div class="goal-item' + (st === 'Gehaald' ? ' is-done' : '') + '">';
-            if (g.subgoals && g.subgoals.length) {
+            if (g.target !== null && g.target !== undefined) {
+                html += measureHtml(g);
+            } else if (g.subgoals && g.subgoals.length) {
                 var d = g.subgoals.filter(function (x) { return x.checked; }).length;
                 html += '<div class="goal-row"><span class="goal-name">' + escapeHtml(g.note || g.title) + '</span>' +
                     '<span class="goal-count">' + d + '/' + g.subgoals.length + '</span></div>' +
@@ -2212,6 +2302,44 @@
         document.querySelectorAll('#goalsList .goal-check').forEach(function (el) {
             el.addEventListener('click', function () { toggleGoal(this.dataset.goal, this.dataset.sub); });
         });
+        document.querySelectorAll('#goalsList .goal-form').forEach(function (form) {
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                var goal = currentGoals.filter(function (x) { return x.id === form.dataset.goal; })[0];
+                var input = form.querySelector('input');
+                var value = goal ? parseGoalValue(goal, input.value) : null;
+                if (value === null) {
+                    input.classList.add('invalid');
+                    setTimeout(function () { input.classList.remove('invalid'); }, 600);
+                    return;
+                }
+                setGoalValue(goal.id, value);
+            });
+        });
+    }
+
+    // Nieuwe waarde voor een meetbaar doel: meteen tonen, daarna naar Notion (met datum in de geschiedenis)
+    function setGoalValue(goalId, value) {
+        var goals = JSON.parse(JSON.stringify(currentGoals));
+        var g = goals.filter(function (x) { return x.id === goalId; })[0];
+        if (!g) return;
+        var today = new Date().toLocaleDateString('sv-SE');
+        g.current = value;
+        if (g.direction === 'omlaag' && (g.start === null || g.start === undefined)) g.start = value;
+        g.status = measureStatus(g);
+        g.history = (g.history || []).concat([{ d: today, v: value }]);
+        saveDashCache('goals', goals);
+        renderGoals(goals);
+        pcToken()
+            .then(function (t) {
+                return fetch(TODO_BASE + '/goals/' + goalId + '/value', {
+                    method: 'POST',
+                    headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ value: value })
+                });
+            })
+            .then(function (r) { if (!r.ok) throw new Error('goal ' + r.status); })
+            .catch(function (err) { console.log('Waarde opslaan mislukt:', err); loadGoals(); });
     }
 
     // Optimistisch: meteen aanpassen, daarna naar Notion schrijven

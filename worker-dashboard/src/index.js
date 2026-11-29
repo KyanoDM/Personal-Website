@@ -8,6 +8,7 @@
 //   NOTION_DATABASE_ID  (text)    - c470d3695903414abe1be813355a0b6a
 //   CALENDAR_ICS_URL    (secret)  - Google Agenda "Geheim adres in iCal-indeling"
 //   NOTION_GOALS_DATABASE_ID (text) - database 'Doelen 2027' (deel ze met de integration)
+//   NOTION_GOALS_LOG_DATABASE_ID (text) - database 'Doelen geschiedenis' (elke update van een meetbaar doel)
 
 const FIREBASE_PROJECT_ID = 'kyanodm-be';
 const ALLOWED_EMAIL = 'kyanodemaertelaere@gmail.com';
@@ -334,17 +335,102 @@ async function handleGetGoals(env, url) {
     if (!r.ok) return json({ error: 'Doelen ophalen mislukt', detail: await r.text() }, r.status);
 
     const data = await r.json();
+    const history = await getGoalHistory(env);
     const goals = await Promise.all((data.results || []).map(async (page) => {
-        const st = page.properties.Status;
+        const p = page.properties;
+        const st = p.Status;
         return {
             id: page.id,
             title: readTitle(page, 'Naam'),
             status: (st && (st.status?.name || st.select?.name)) || 'Niet gestart',
-            note: (page.properties.Uitleg?.rich_text || []).map((t) => t.plain_text).join(''),
+            note: (p.Uitleg?.rich_text || []).map((t) => t.plain_text).join(''),
             subgoals: await getSubgoals(env, page.id),
+            // Meetbare doelen: leeg "target" = gewoon een vinkje
+            target: numberOf(p.Doel),
+            current: numberOf(p.Huidig),
+            start: numberOf(p.Start),
+            direction: p.Richting?.select?.name || 'omhoog',
+            format: p.Formaat?.select?.name || 'getal',
+            unit: (p.Eenheid?.rich_text || []).map((t) => t.plain_text).join(''),
+            history: history[page.id] || [],
         };
     }));
     return json({ goals });
+}
+
+function numberOf(prop) {
+    return prop && typeof prop.number === 'number' ? prop.number : null;
+}
+
+// Geschiedenis: elke update van een meetbaar doel (database "Doelen geschiedenis"), per doel gegroepeerd
+async function getGoalHistory(env) {
+    const out = {};
+    if (!env.NOTION_GOALS_LOG_DATABASE_ID) return out;
+    let cursor;
+    for (let i = 0; i < 3; i++) {
+        const body = { page_size: 100, sorts: [{ property: 'Datum', direction: 'ascending' }] };
+        if (cursor) body.start_cursor = cursor;
+        const r = await notionFetch('/databases/' + env.NOTION_GOALS_LOG_DATABASE_ID + '/query', env, {
+            method: 'POST',
+            body: JSON.stringify(body),
+        });
+        if (!r.ok) break;
+        const data = await r.json();
+        (data.results || []).forEach((row) => {
+            const id = (row.properties['Doel ID']?.rich_text || []).map((t) => t.plain_text).join('');
+            const v = numberOf(row.properties.Waarde);
+            const d = row.properties.Datum?.date?.start;
+            if (id && v !== null && d) (out[id] = out[id] || []).push({ d: d.slice(0, 10), v });
+        });
+        if (!data.has_more) break;
+        cursor = data.next_cursor;
+    }
+    return out;
+}
+
+// Nieuwe waarde voor een meetbaar doel: bewaart "Huidig", logt de update en zet de status
+async function handleSetGoalValue(request, env, pageId) {
+    const body = await request.json();
+    const value = Number(body.value);
+    if (!Number.isFinite(value)) return json({ error: 'value moet een getal zijn' }, 400);
+
+    const pr = await notionFetch('/pages/' + pageId, env);
+    if (!pr.ok) return json({ error: 'Doel niet gevonden', detail: await pr.text() }, pr.status);
+    const page = await pr.json();
+    const p = page.properties;
+    const target = numberOf(p.Doel);
+    if (target === null) return json({ error: 'Dit doel is geen meetbaar doel (geen Doel ingevuld)' }, 400);
+    const direction = p.Richting?.select?.name || 'omhoog';
+    const start = numberOf(p.Start);
+
+    const reached = direction === 'omlaag' ? value <= target : value >= target;
+    const status = reached ? 'Gehaald' : 'Bezig';
+    const properties = { Huidig: { number: value }, Status: { status: { name: status } } };
+    // Bij "lager is beter" is de eerste waarde het beginpunt voor de voortgang
+    if (direction === 'omlaag' && start === null) properties.Start = { number: value };
+
+    const r = await notionFetch('/pages/' + pageId, env, { method: 'PATCH', body: JSON.stringify({ properties }) });
+    if (!r.ok) return json({ error: 'Waarde opslaan mislukt', detail: await r.text() }, r.status);
+
+    // Geschiedenis bijhouden (mislukt dit, dan blijft de waarde zelf gewoon bewaard)
+    let logged = false;
+    if (env.NOTION_GOALS_LOG_DATABASE_ID) {
+        const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Brussels' });
+        const lr = await notionFetch('/pages', env, {
+            method: 'POST',
+            body: JSON.stringify({
+                parent: { database_id: env.NOTION_GOALS_LOG_DATABASE_ID },
+                properties: {
+                    Naam: { title: [{ text: { content: readTitle(page, 'Naam') + ' · ' + value } }] },
+                    'Doel ID': { rich_text: [{ text: { content: pageId } }] },
+                    Waarde: { number: value },
+                    Datum: { date: { start: today } },
+                },
+            }),
+        });
+        logged = lr.ok;
+    }
+    return json({ ok: true, status, start: properties.Start ? value : start, logged });
 }
 
 // Subdoelen zijn to-do blokken in de pagina van het doel
@@ -419,6 +505,10 @@ export default {
             const goalStatus = url.pathname.match(/^\/goals\/([^/]+)\/status$/);
             if (request.method === 'POST' && goalStatus) {
                 return await handleSetGoalStatus(request, env, goalStatus[1]);
+            }
+            const goalValue = url.pathname.match(/^\/goals\/([^/]+)\/value$/);
+            if (request.method === 'POST' && goalValue) {
+                return await handleSetGoalValue(request, env, goalValue[1]);
             }
             const goalSub = url.pathname.match(/^\/goals\/([^/]+)\/subgoals\/([^/]+)$/);
             if (request.method === 'POST' && goalSub) {
