@@ -2237,19 +2237,35 @@
             '<polyline points="' + pts + '"></polyline></svg>';
     }
 
+    // Welke doelen zijn opengeklapt (blijft bewaard als de lijst opnieuw getekend wordt)
+    var goalOpen = {};
+
+    function barHtml(pct) {
+        return '<div class="goal-mbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><div class="goal-mbar-fill" style="width:' + pct + '%"></div></div>';
+    }
+
+    // Eén compacte regel: naam, percentage en een pijltje. Klikken klapt het doel open of dicht.
+    function headHtml(key, label, right, open) {
+        return '<button type="button" class="goal-head" data-open="' + escapeHtml(key) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+            '<span class="goal-name">' + label + '</span>' +
+            '<span class="goal-count">' + right + '</span>' +
+            '<i class="fas fa-chevron-down goal-chev" aria-hidden="true"></i></button>';
+    }
+
     function measureHtml(g) {
         var pct = Math.round(measureProgress(g) * 100);
+        var open = !!goalOpen[g.id];
         var hint = g.format === 'tijd' ? 'u:mm:ss' : (g.format === 'euro' ? '€' : (g.unit || 'getal'));
-        return '<div class="goal-row"><span class="goal-name">' + escapeHtml(g.note || g.title) + '</span>' +
-            '<span class="goal-count">' + pct + '%</span></div>' +
-            '<div class="goal-measure">' +
-            '<div class="goal-mbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><div class="goal-mbar-fill" style="width:' + pct + '%"></div></div>' +
+        return '<div class="goal-item' + (goalStatusOf(g) === 'Gehaald' ? ' is-done' : '') + (open ? ' is-open' : '') + '">' +
+            headHtml(g.id, escapeHtml(g.note || g.title), pct + '%', open) +
+            barHtml(pct) +
+            '<div class="goal-body"><div class="goal-body-in">' +
             '<div class="goal-mline">' +
             '<span class="goal-mvals"><strong>' + escapeHtml(fmtValue(g, g.current)) + '</strong> / ' + escapeHtml(fmtValue(g, g.target)) + '</span>' +
             '<form class="goal-form" data-goal="' + g.id + '" autocomplete="off">' +
             '<input class="dash-input goal-input" type="text" inputmode="' + (g.format === 'tijd' ? 'text' : 'decimal') + '" placeholder="' + escapeHtml(hint) + '" aria-label="Nieuwe waarde voor ' + escapeHtml(g.title) + '">' +
             '<button class="btn-accent goal-save" type="submit" title="Opslaan" aria-label="Waarde opslaan"><i class="fas fa-check"></i></button>' +
-            '</form></div>' + sparkline(g) + '</div>';
+            '</form></div>' + sparkline(g) + '</div></div></div>';
     }
 
     function goalStatusOf(g) {
@@ -2299,17 +2315,17 @@
         var st = itemStatus(it);
         var pct = Math.round(itemProgress(it) * 100);
         var doneN = it.children.filter(function (c) { return goalStatusOf(c) === 'Gehaald'; }).length;
-        return '<div class="goal-item goal-group' + (st === 'Gehaald' ? ' is-done' : '') + '">' +
-            '<div class="goal-row"><span class="goal-name">' + escapeHtml(it.title) + '</span>' +
-            '<span class="goal-count">' + doneN + '/' + it.children.length + ' · ' + pct + '%</span></div>' +
-            '<div class="goal-mbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><div class="goal-mbar-fill" style="width:' + pct + '%"></div></div>' +
-            '<div class="goal-subs">' + it.children.map(function (c) {
+        var key = 'group:' + it.title;
+        var open = !!goalOpen[key];
+        return '<div class="goal-item goal-group' + (st === 'Gehaald' ? ' is-done' : '') + (open ? ' is-open' : '') + '">' +
+            headHtml(key, escapeHtml(it.title), doneN + '/' + it.children.length + ' · ' + pct + '%', open) +
+            barHtml(pct) +
+            '<div class="goal-body"><div class="goal-body-in goal-subs">' + it.children.map(function (c) {
+                if (c.target !== null && c.target !== undefined) return measureHtml(c);
                 var cdone = goalStatusOf(c) === 'Gehaald';
-                var inner = (c.target !== null && c.target !== undefined)
-                    ? measureHtml(c)
-                    : '<div class="goal-row">' + goalCheckHtml(cdone, c.id) + '<span class="goal-name">' + escapeHtml(c.note || c.title) + '</span></div>';
-                return '<div class="goal-sub goal-sub-measure' + (cdone ? ' is-done' : '') + '">' + inner + '</div>';
-            }).join('') + '</div></div>';
+                return '<div class="goal-item' + (cdone ? ' is-done' : '') + '"><div class="goal-row">' + goalCheckHtml(cdone, c.id) +
+                    '<span class="goal-name">' + escapeHtml(c.note || c.title) + '</span></div></div>';
+            }).join('') + '</div></div></div>';
     }
 
     function renderGoals(goals) {
@@ -2328,11 +2344,10 @@
         document.getElementById('goalsBar').setAttribute('aria-valuenow', pct);
         document.getElementById('goalsList').innerHTML = ordered.map(function (g) {
             if (g.children) return groupHtml(g);
+            if (g.target !== null && g.target !== undefined) return measureHtml(g);
             var st = goalStatusOf(g);
             var html = '<div class="goal-item' + (st === 'Gehaald' ? ' is-done' : '') + '">';
-            if (g.target !== null && g.target !== undefined) {
-                html += measureHtml(g);
-            } else if (g.subgoals && g.subgoals.length) {
+            if (g.subgoals && g.subgoals.length) {
                 var d = g.subgoals.filter(function (x) { return x.checked; }).length;
                 html += '<div class="goal-row"><span class="goal-name">' + escapeHtml(g.note || g.title) + '</span>' +
                     '<span class="goal-count">' + d + '/' + g.subgoals.length + '</span></div>' +
@@ -2349,6 +2364,14 @@
         }).join('');
         document.querySelectorAll('#goalsList .goal-check').forEach(function (el) {
             el.addEventListener('click', function () { toggleGoal(this.dataset.goal, this.dataset.sub); });
+        });
+        document.querySelectorAll('#goalsList .goal-head').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var key = this.getAttribute('data-open');
+                goalOpen[key] = !goalOpen[key];
+                this.setAttribute('aria-expanded', goalOpen[key] ? 'true' : 'false');
+                this.closest('.goal-item').classList.toggle('is-open', goalOpen[key]);
+            });
         });
         document.querySelectorAll('#goalsList .goal-form').forEach(function (form) {
             form.addEventListener('submit', function (e) {
