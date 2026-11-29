@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+    <meta charset="UTF-8">
+    <script>
+        // Adres zonder ".html" tonen (de pagina zelf blijft gewoon werken)
+        (function () {
+            var p = location.pathname;
+            if (/\.html$/.test(p)) history.replaceState(null, '', p.replace(/index\.html$/, '').replace(/\.html$/, '') + location.search + location.hash);
+        })();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard (nieuw)</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="css/bootstrap.css">
+    <link rel="stylesheet" href="css/dashboard.css?v=31">
+    <link rel="stylesheet" href="css/dashboard-nieuw.css?v=1">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700&display=swap">
+    <link rel="icon" href="img/logo.png" type="image/png">
+    <meta name="theme-color" content="#0a0a0c">
+    <script>
+        // Thema (donker = standaard) vóór het eerste beeld zetten, anders flitst de pagina eerst donker
+        (function () {
+            var t = 'dark';
+            try { if (localStorage.getItem('theme') === 'light') t = 'light'; } catch (e) {}
+            document.documentElement.setAttribute('data-theme', t);
+            var m = document.querySelector('meta[name="theme-color"]');
+            if (m) m.setAttribute('content', t === 'light' ? '#f6f3ee' : '#0a0a0c');
+        })();
+    </script>
+</head>
+
+<body class="dashboard-body">
+    <div id="loading" class="dashboard-loading">
+        <div class="spinner-border" role="status"></div>
+    </div>
+
+    <div id="dashboard" class="dashboard-container" style="display: none;">
+        <header class="dashboard-header">
+            <div class="header-left">
+                <h1><span class="brand-dot" aria-hidden="true"></span>Dashboard</h1>
+            </div>
+            <div class="header-right">
+                <button id="wakePc" class="btn-icon" title="PC aanzetten"><i class="fas fa-power-off"></i></button>
+                <button id="menuToggle" class="btn-icon header-menu-btn" title="Menu" aria-haspopup="true" aria-expanded="false"><i class="fas fa-ellipsis-vertical"></i></button>
+                <div class="header-menu" id="headerMenu">
+                    <a href="https://sam.kyanodm.be/#p/76561199061820907" target="_blank" rel="noopener" class="btn-icon" title="Achievement Manager"><i class="fas fa-trophy"></i><span class="menu-label">Achievements</span></a>
+                    <a href="https://remotedesktop.google.com/access" target="_blank" rel="noopener" class="btn-icon" title="Remote Desktop"><i class="fas fa-desktop"></i><span class="menu-label">Remote Desktop</span></a>
+                    <a href="wereld" class="btn-icon" title="Onze wereld"><i class="fas fa-earth-europe"></i><span class="menu-label">Onze wereld</span></a>
+                    <a href="https://brc.emieldewaele.com" target="_blank" rel="noopener" class="btn-icon" title="brc.emieldewaele.com"><i class="fas fa-globe"></i><span class="menu-label">brc.emieldewaele.com</span></a>
+                    <button id="themeToggle" class="btn-icon" title="Lichte modus"><i class="fas fa-sun"></i><span class="menu-label">Lichte modus</span></button>
+                    <button id="openSettings" class="btn-icon" title="Instellingen"><i class="fas fa-gear"></i><span class="menu-label">Instellingen</span></button>
+                    <button id="signOut" class="btn btn-outline-light btn-sm">
+                        <i class="fas fa-sign-out-alt me-1"></i>Uitloggen
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Info Bar: greeting + weather + calendar -->
+        <div class="info-bar">
+            <span id="greetingText" class="greeting-text">Welkom, Kyano.</span>
+            <div class="info-widgets">
+                <div class="weather-strip" id="weatherStrip"><div class="weather-day sk"><span class="weather-day-name" style="visibility:hidden">Vandaag</span><span class="weather-emoji" style="visibility:hidden">⛅</span><span class="weather-temp" style="visibility:hidden">00°</span></div><div class="weather-day sk"><span class="weather-day-name" style="visibility:hidden">Morgen</span><span class="weather-emoji" style="visibility:hidden">⛅</span><span class="weather-temp" style="visibility:hidden">00°</span></div><div class="weather-day sk"><span class="weather-day-name" style="visibility:hidden">Ma</span><span class="weather-emoji" style="visibility:hidden">⛅</span><span class="weather-temp" style="visibility:hidden">00°</span></div><div class="weather-day sk"><span class="weather-day-name" style="visibility:hidden">Ma</span><span class="weather-emoji" style="visibility:hidden">⛅</span><span class="weather-temp" style="visibility:hidden">00°</span></div><div class="weather-day sk"><span class="weather-day-name" style="visibility:hidden">Ma</span><span class="weather-emoji" style="visibility:hidden">⛅</span><span class="weather-temp" style="visibility:hidden">00°</span></div><div class="weather-day sk"><span class="weather-day-name" style="visibility:hidden">Ma</span><span class="weather-emoji" style="visibility:hidden">⛅</span><span class="weather-temp" style="visibility:hidden">00°</span></div><div class="weather-day sk"><span class="weather-day-name" style="visibility:hidden">Ma</span><span class="weather-emoji" style="visibility:hidden">⛅</span><span class="weather-temp" style="visibility:hidden">00°</span></div></div>
+                <div class="calendar-strip" id="calendarStrip">
+                    <i class="fas fa-calendar-days" style="color:var(--accent);margin-right:0.4rem;flex-shrink:0"></i><span class="cal-event sk"><span class="cal-event-day" style="visibility:hidden">Morgen</span><span class="cal-event-time" style="visibility:hidden">00:00</span><span class="cal-event-title" style="visibility:hidden">Afspraak titel</span></span><span class="cal-event sk"><span class="cal-event-day" style="visibility:hidden">Morgen</span><span class="cal-event-time" style="visibility:hidden">00:00</span><span class="cal-event-title" style="visibility:hidden">Afspraak titel</span></span><span class="cal-event sk"><span class="cal-event-day" style="visibility:hidden">Morgen</span><span class="cal-event-time" style="visibility:hidden">00:00</span><span class="cal-event-title" style="visibility:hidden">Afspraak titel</span></span>
+                </div>
+            </div>
+        </div>
+
+        <main class="dashboard-main">
+            <div class="dashboard-col">
+
+                <!-- Habit Tracker -->
+                <section class="dash-section" id="habitsSection">
+                    <div class="section-head">
+                        <h2><i class="fas fa-check-circle me-2"></i>Habits</h2>
+                        <div class="week-nav">
+                            <button id="prevWeek" class="btn-icon"><i class="fas fa-chevron-left"></i></button>
+                            <span id="weekLabel"></span>
+                            <button id="nextWeek" class="btn-icon"><i class="fas fa-chevron-right"></i></button>
+                        </div>
+                    </div>
+
+                    <div class="habit-today" id="habitToday"></div>
+                    <div class="habit-grid" id="habitGrid"></div>
+
+                    <div class="habit-actions">
+                        <button id="addHabit" class="btn-icon" title="Habit toevoegen" aria-label="Habit toevoegen"><i class="fas fa-plus"></i></button>
+                    </div>
+
+                    <div class="heatmap-wrapper">
+                        <h3>Laatste 3 maanden</h3>
+                        <div class="heatmap-months" id="heatmapMonths"></div>
+                        <div class="heatmap sk" id="heatmap"></div>
+                        <div class="heatmap-legend">
+                            <span>Minder</span>
+                            <div class="heatmap-cell" style="background: var(--heat-0)"></div>
+                            <div class="heatmap-cell" style="background: var(--heat-1)"></div>
+                            <div class="heatmap-cell" style="background: var(--heat-2)"></div>
+                            <div class="heatmap-cell" style="background: var(--heat-3)"></div>
+                            <div class="heatmap-cell" style="background: var(--heat-4)"></div>
+                            <span>Meer</span>
+                        </div>
+                    </div>
+
+                </section>
+
+                <!-- Weight Tracker -->
+                <section class="dash-section" id="weightSection">
+                    <div class="section-head">
+                        <h2><i class="fas fa-weight-scale me-2"></i>Gewicht</h2>
+                        <div class="range-toggle" id="weightRange">
+                            <button class="range-btn active" data-range="6m">6m</button>
+                            <button class="range-btn" data-range="1y">1y</button>
+                            <button class="range-btn" data-range="all">All</button>
+                        </div>
+                    </div>
+
+                    <div class="weight-input-row">
+                        <input type="number" id="weightInput" class="weight-input" placeholder="kg" step="0.1" min="30" max="300">
+                        <button id="saveWeight" class="btn-accent">Opslaan</button>
+                    </div>
+
+                    <div class="weight-stats" id="weightStats">
+                        <div class="weight-stat"><span class="stat-label">Vandaag</span><span class="stat-value"><span class="sk sk-text" style="width:64px">&nbsp;</span></span></div>
+                        <div class="weight-stat"><span class="stat-label">Trend</span><span class="stat-value"><span class="sk sk-text" style="width:64px">&nbsp;</span></span></div>
+                        <div class="weight-stat"><span class="stat-label">7d verschil</span><span class="stat-value"><span class="sk sk-text" style="width:72px">&nbsp;</span></span></div>
+                    </div>
+
+                    <div class="chart-container sk" id="weightChartBox">
+                        <canvas id="weightChart"></canvas>
+                    </div>
+                </section>
+
+                <!-- Tellers (dagen sinds / tot) -->
+                <section class="dash-section timers-section" id="timersSection">
+                    <div class="section-head">
+                        <h2><i class="fas fa-hourglass-half me-2"></i>Tellers</h2>
+                        <button id="addTimerBtn" class="btn-icon" title="Nieuwe teller" aria-label="Nieuwe teller"><i class="fas fa-plus"></i></button>
+                    </div>
+                    <div class="timer-grid" id="timerGrid"></div>
+                </section>
+
+                <!-- Doelen (jaarbalk, Notion) -->
+                <section class="dash-section" id="goalsSection">
+                    <div class="section-head">
+                        <h2><i class="fas fa-bullseye me-2"></i><span id="goalsTitle">Doelen</span></h2>
+                        <span id="goalsCount" class="text-dim" style="font-size:0.8rem"></span>
+                    </div>
+                    <div class="goals-bar" id="goalsBar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div class="goals-bar-fill" id="goalsBarFill"></div></div>
+                    <div id="goalsList"></div>
+                </section>
+
+            </div>
+            <div class="dashboard-col">
+
+            <!-- YouTube en Tatjana naast elkaar (op brede schermen) -->
+            <div class="yt-row">
+                <!-- YouTube Section -->
+                <section class="dash-section" id="youtubeSection">
+                    <div class="section-head">
+                        <div class="channel-header">
+                            <img id="channelAvatar" class="channel-avatar" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+                            <div class="channel-header-info">
+                                <h2><a id="ytStudioLink" href="https://studio.youtube.com" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><span class="sk sk-text" style="width:90px">&nbsp;</span></a></h2>
+                            </div>
+                        </div>
+                        <div class="channel-switcher">
+                            <select id="channelSelect" class="channel-select"></select>
+                            <button id="refreshYT" class="btn-icon" title="Vernieuwen"><i class="fas fa-rotate-right"></i></button>
+                        </div>
+                    </div>
+
+                    <div class="yt-stats-bar" id="ytStats">
+                        <div class="yt-stat"><span class="stat-label">Abonnees</span><span class="stat-value"><span class="sk sk-text" style="width:48px">&nbsp;</span></span></div>
+                        <div class="yt-stat"><span class="stat-label">Totaal views</span><span class="stat-value"><span class="sk sk-text" style="width:56px">&nbsp;</span></span></div>
+                    </div>
+
+                    <div class="yt-subsection">
+                        <h3 class="yt-sub-title">Laatste video's</h3>
+                        <div id="ytVideos"><div class="yt-video-row"><span class="yt-thumb sk"></span><div class="yt-video-info"><div class="yt-video-title"><span class="sk sk-text" style="width:82%">&nbsp;</span></div><div class="yt-video-stats"><span><span class="sk sk-text" style="width:38px">&nbsp;</span></span><span><span class="sk sk-text" style="width:30px">&nbsp;</span></span><span><span class="sk sk-text" style="width:26px">&nbsp;</span></span></div></div></div><div class="yt-video-row"><span class="yt-thumb sk"></span><div class="yt-video-info"><div class="yt-video-title"><span class="sk sk-text" style="width:66%">&nbsp;</span></div><div class="yt-video-stats"><span><span class="sk sk-text" style="width:38px">&nbsp;</span></span><span><span class="sk sk-text" style="width:30px">&nbsp;</span></span><span><span class="sk sk-text" style="width:26px">&nbsp;</span></span></div></div></div><div class="yt-video-row"><span class="yt-thumb sk"></span><div class="yt-video-info"><div class="yt-video-title"><span class="sk sk-text" style="width:90%">&nbsp;</span></div><div class="yt-video-stats"><span><span class="sk sk-text" style="width:38px">&nbsp;</span></span><span><span class="sk sk-text" style="width:30px">&nbsp;</span></span><span><span class="sk sk-text" style="width:26px">&nbsp;</span></span></div></div></div><div class="yt-video-row"><span class="yt-thumb sk"></span><div class="yt-video-info"><div class="yt-video-title"><span class="sk sk-text" style="width:74%">&nbsp;</span></div><div class="yt-video-stats"><span><span class="sk sk-text" style="width:38px">&nbsp;</span></span><span><span class="sk sk-text" style="width:30px">&nbsp;</span></span><span><span class="sk sk-text" style="width:26px">&nbsp;</span></span></div></div></div><div class="yt-video-row"><span class="yt-thumb sk"></span><div class="yt-video-info"><div class="yt-video-title"><span class="sk sk-text" style="width:58%">&nbsp;</span></div><div class="yt-video-stats"><span><span class="sk sk-text" style="width:38px">&nbsp;</span></span><span><span class="sk sk-text" style="width:30px">&nbsp;</span></span><span><span class="sk sk-text" style="width:26px">&nbsp;</span></span></div></div></div></div>
+                    </div>
+
+                </section>
+
+                <!-- Voor haar: naam, foto's en tellers -->
+                <section class="dash-section her-section" id="herSection">
+                    <div class="section-head">
+                        <h2><span id="herIcon" class="me-2"><i class="fas fa-heart"></i></span><span id="herTitle">Tatjana</span></h2>
+                        <div class="d-flex gap-2">
+                            <button id="herEditBtn" class="btn-icon" title="Bewerken" aria-label="Bewerken"><i class="fas fa-pen"></i></button>
+                            <button id="addHerTimerBtn" class="btn-icon" title="Nieuwe teller" aria-label="Nieuwe teller"><i class="fas fa-plus"></i></button>
+                        </div>
+                    </div>
+                    <div class="her-body">
+                        <div class="her-photo-wrap">
+                            <div class="her-photo sk" id="herPhotoBox"><i class="fas fa-heart"></i></div>
+                            <div class="her-overlay" id="herMini"></div>
+                        </div>
+                        <div class="timer-grid her-grid" id="herGrid"></div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Notepad (altijd open, groeit mee met de tekst) -->
+            <section class="dash-section notepad-open" id="notepadSection">
+                <div class="section-head" id="notepadToggle">
+                    <h2><i class="fas fa-note-sticky me-2"></i>Kladblok</h2>
+                    <span id="notepadStatus" class="text-dim" style="font-size:0.7rem"></span>
+                </div>
+                <div id="notepadContent">
+                    <textarea id="notepadArea" class="notepad-area" rows="1" placeholder="Schrijf hier notities..."></textarea>
+                </div>
+            </section>
+
+            <!-- Gym Progress (from Gym-Progress-App) -->
+            <section class="dash-section" id="gymProgressSection">
+                <div class="section-head">
+                    <h2><i class="fas fa-dumbbell me-2"></i>Gym Progress</h2>
+                    <a href="https://gym.kyanodm.be" target="_blank" rel="noopener" class="btn-icon" title="Gym App openen"><i class="fas fa-plus"></i></a>
+                </div>
+                <div id="gymProgressContent"><div class="gym-layout"><div class="gym-cover sk"></div><div class="gym-progress-info"><div class="gym-progress-title"><span class="sk sk-text" style="width:130px">&nbsp;</span></div><div class="gym-progress-stats"><span class="gym-stat"><span class="sk sk-text" style="width:56px">&nbsp;</span></span><span class="gym-stat"><span class="sk sk-text" style="width:76px">&nbsp;</span></span><span class="gym-stat"><span class="sk sk-text" style="width:60px">&nbsp;</span></span></div><div class="gym-progress-desc"><span class="sk sk-text" style="width:92%">&nbsp;</span><br><span class="sk sk-text" style="width:70%">&nbsp;</span></div></div></div></div>
+            </section>
+
+            <!-- Todo List -->
+            <section class="dash-section" id="todoSection">
+                <div class="section-head">
+                    <h2><i class="fas fa-list-check me-2"></i>To-Do</h2>
+                    <button id="clearDoneTodos" class="btn-icon" title="Taken vernieuwen (synct met Notion)" aria-label="Taken vernieuwen"><i class="fas fa-rotate-right"></i></button>
+                </div>
+                <div id="todoList"></div>
+                <div class="todo-input-row">
+                    <input type="text" id="todoInput" class="form-control dash-input" placeholder="Nieuwe taak...">
+                    <button id="addTodoBtn" class="btn-accent" style="padding:0.5rem 0.9rem">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+            </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Settings Sidebar -->
+    <div id="settingsOverlay" class="settings-overlay"></div>
+    <aside id="settingsSidebar" class="settings-sidebar">
+        <div class="settings-header">
+            <h2><i class="fas fa-gear me-2"></i>Instellingen</h2>
+            <button id="closeSettings" class="btn-icon"><i class="fas fa-xmark"></i></button>
+        </div>
+        <div class="settings-body">
+
+            <div class="settings-group">
+                <h3>Shake Mode</h3>
+                <label class="settings-label">Schud je telefoon om je pc te wekken (enkel terwijl dit dashboard open en actief in beeld staat, niet op slot of op de achtergrond)</label>
+                <div class="d-flex align-items-center gap-2">
+                    <div class="form-check form-switch mb-0">
+                        <input class="form-check-input" type="checkbox" id="shakeModeToggle">
+                    </div>
+                    <span id="shakeModeStatus" class="text-dim" style="font-size:0.75rem"></span>
+                </div>
+            </div>
+
+            <div class="settings-group">
+                <h3>YouTube Channels</h3>
+                <div id="settingsChannelList" class="settings-channel-list"></div>
+                <div class="settings-add-channel">
+                    <input type="text" id="settingsChannelName" class="form-control dash-input" placeholder="Channel naam">
+                    <input type="text" id="settingsChannelId" class="form-control dash-input" placeholder="Channel ID (UC...)">
+                    <button id="settingsAddChannel" class="btn-accent btn-sm"><i class="fas fa-plus me-1"></i>Toevoegen</button>
+                </div>
+            </div>
+
+        </div>
+    </aside>
+
+    <!-- Add Habit Modal -->
+    <div class="modal fade" id="addHabitModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content dash-modal">
+                <div class="modal-body p-4">
+                    <h5 class="mb-3">Nieuwe habit</h5>
+                    <input type="text" id="habitNameInput" class="form-control dash-input mb-3" placeholder="Naam">
+                    <select id="habitTypeInput" class="form-select dash-input mb-3">
+                        <option value="daily">Dagelijks</option>
+                        <option value="weekly">Wekelijks (x per week)</option>
+                    </select>
+                    <div id="targetRow" class="mb-3" style="display:none;">
+                        <div class="d-flex align-items-center gap-2">
+                            <input type="number" id="habitTargetInput" class="form-control dash-input" placeholder="3" min="1" max="7" value="3" style="width:70px;">
+                            <span class="text-dim">x per week min.</span>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button id="confirmAddHabit" class="btn-accent flex-grow-1">Toevoegen</button>
+                        <button class="btn-ghost" data-bs-dismiss="modal">Annuleer</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Timer Modal -->
+    <div class="modal fade" id="timerModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content dash-modal">
+                <div class="modal-body p-4">
+                    <h5 class="mb-3" id="timerModalTitle">Nieuwe teller</h5>
+                    <div class="timer-emoji-row">
+                        <input type="text" id="timerEmojiInput" class="form-control dash-input timer-emoji-input" maxlength="16" placeholder="😀" aria-label="Emoji" autocomplete="off">
+                        <input type="text" id="timerTextInput" class="form-control dash-input" maxlength="60" placeholder="bv. mijn vriendin ontmoet" autocomplete="off">
+                    </div>
+                    <div class="timer-hint mb-3">Emoji: typ of plak er één (Windows: Win + . )</div>
+                    <label class="timer-label" for="timerDateInput">Datum</label>
+                    <input type="date" id="timerDateInput" class="form-control dash-input mb-3">
+                    <div class="d-flex gap-2">
+                        <button id="confirmTimer" class="btn-accent flex-grow-1">Opslaan</button>
+                        <button id="deleteTimer" class="btn-ghost timer-delete" style="display:none">Verwijder</button>
+                        <button class="btn-ghost" data-bs-dismiss="modal">Annuleer</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Voor haar Modal (naam + foto's) -->
+    <div class="modal fade" id="herModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content dash-modal">
+                <div class="modal-body p-4">
+                    <h5 class="mb-3">Bewerken</h5>
+                    <label class="timer-label" for="herNameInput">Naam</label>
+                    <div class="timer-emoji-row">
+                        <input type="text" id="herIconInput" class="form-control dash-input timer-emoji-input" maxlength="16" placeholder="❤️" aria-label="Icoon" autocomplete="off">
+                        <input type="text" id="herNameInput" class="form-control dash-input" maxlength="30" autocomplete="off">
+                    </div>
+                    <div class="timer-hint mb-3">Links: letter of emoji naast de naam (leeg = hartje)</div>
+                    <label class="timer-label">Foto's (max 5)</label>
+                    <div class="her-thumbs" id="herThumbs"></div>
+                    <input type="file" id="herFileInput" accept="image/*" multiple hidden>
+                    <button type="button" id="herAddPhotoBtn" class="btn-ghost btn-ghost-sm mb-1"><i class="fas fa-plus me-1"></i>Foto toevoegen</button>
+                    <div class="timer-hint mb-3" id="herPhotoMsg"></div>
+                    <div class="d-flex gap-2">
+                        <button id="saveHer" class="btn-accent flex-grow-1">Opslaan</button>
+                        <button class="btn-ghost" data-bs-dismiss="modal">Annuleer</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bloemen Modal -->
+    <div class="modal fade" id="flowersModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content dash-modal">
+                <div class="modal-body p-4">
+                    <h5 class="mb-3">Bloemen gegeven</h5>
+                    <label class="timer-label" for="flowersDateInput">Datum</label>
+                    <input type="date" id="flowersDateInput" class="form-control dash-input mb-3">
+                    <label class="timer-label">Laatste keren</label>
+                    <div class="flower-history mb-3" id="flowersHistory"></div>
+                    <div class="d-flex gap-2">
+                        <button id="saveFlowers" class="btn-accent flex-grow-1">Opslaan</button>
+                        <button class="btn-ghost" data-bs-dismiss="modal">Annuleer</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Laad-skeletons: draait al tijdens het parsen (voor de grote scripts binnen zijn), zodat
+        // de pagina vanaf het eerste beeld de juiste vorm heeft en er niets meer verspringt.
+        (function () {
+            function el(id) { return document.getElementById(id); }
+            function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+            function count(k, def, max) { var n = parseInt(get(k), 10); return isFinite(n) && n >= 0 ? Math.min(n, max) : def; }
+            function line(w) { return '<span class="sk sk-text" style="width:' + w + '">&nbsp;</span>'; }
+            function rep(n, fn) { var h = ''; for (var i = 0; i < n; i++) h += fn(i); return h; }
+
+            // Begroeting (ook gebruikt door dashboard.js)
+            window.dashGreeting = function (now) {
+                var hour = now.getHours();
+                var day = now.getDay();
+                var prefix;
+                if (hour >= 5 && hour < 12) prefix = 'Goedemorgen';
+                else if (hour >= 12 && hour < 18) prefix = 'Goedemiddag';
+                else if (hour >= 18 && hour < 23) prefix = 'Goedenavond';
+                else prefix = 'Goede nacht';
+                var extra = '';
+                if (day === 5) extra = ' Fijne vrijdag! 🎉';
+                else if (day === 6) extra = ' Geniet van je zaterdag! 😎';
+                else if (day === 0) extra = ' Geniet van je zondag! ☀️';
+                return prefix + ', Kyano.' + extra;
+            };
+            el('greetingText').textContent = window.dashGreeting(new Date());
+
+            // Habits: kop van de week + placeholder-rijen (aantal van de vorige keer)
+            var now = new Date();
+            var mon = new Date(now);
+            mon.setDate(now.getDate() - now.getDay() + (now.getDay() === 0 ? -6 : 1));
+            mon.setHours(0, 0, 0, 0);
+            var habitDay = new Date(now);
+            if (habitDay.getHours() < 2) habitDay.setDate(habitDay.getDate() - 1);
+            var names = ['Ma', 'Di', 'Wo', 'Do', 'Vr', 'Za', 'Zo'];
+            var days = [];
+            for (var i = 0; i < 7; i++) { var d = new Date(mon); d.setDate(mon.getDate() + i); days.push(d); }
+            var thead = '<th></th>' + days.map(function (d, i) {
+                return '<th class="' + (d.toDateString() === habitDay.toDateString() ? 'today' : '') + '">' + names[i] + '<br>' + d.getDate() + '</th>';
+            }).join('') + '<th></th>';
+            var habitRow = function (i) {
+                return '<tr><td><div class="habit-name-cell">' + line([84, 64, 76, 70][i % 4] + 'px') + '</div></td>' +
+                    rep(7, function () { return '<td><div class="habit-check sk"></div></td>'; }) + '<td></td></tr>';
+            };
+            el('weekLabel').textContent = days[0].getDate() + '/' + (days[0].getMonth() + 1) + ' - ' + days[6].getDate() + '/' + (days[6].getMonth() + 1);
+            el('habitGrid').innerHTML = '<table><thead><tr>' + thead + '</tr></thead><tbody>' + rep(count('dash:habitRows', 3, 10), habitRow) + '</tbody></table>';
+
+            // "Vandaag"-kaart (enkel zichtbaar op mobiel): aantal tegels van de vorige keer
+            el('habitToday').innerHTML = '<div class="today-title">Vandaag</div><div class="today-grid">' +
+                rep(count('dash:habitActive', 3, 12), function () {
+                    return '<div class="today-habit sk-tile"><span class="today-check sk"></span><span class="today-name">' + line('70%') + '</span></div>';
+                }) + '</div>';
+
+            // Tellers: aantal van de vorige keer (eerste keer: 3)
+            var tints = ['129, 140, 248', '52, 211, 153', '251, 191, 36', '244, 114, 182'];
+            if (count('dash:timerCount', 3, 3) >= 3) el('addTimerBtn').style.display = 'none';
+            var timerH = count('dash:timerH', 0, 600);
+            if (timerH) { el('timerGrid').style.height = timerH + 'px'; el('timerGrid').style.overflow = 'hidden'; }
+            el('timerGrid').innerHTML = rep(count('dash:timerCount', 3, 3), function (i) {
+                return '<div class="timer-card timer-skel" style="--tc:' + tints[i % 4] + '">' +
+                    '<span class="timer-head"><span class="timer-number">' + line('46px') + '</span></span>' +
+                    '<span class="timer-text">' + line('88%') + '<br>' + line('52%') + '</span>' +
+                    '<span class="timer-meta">' + line('64%') + '</span>' +
+                    '<span class="timer-meta">' + line('52%') + '</span></div>';
+            });
+
+            // Tatjana: aantal tellers van de vorige keer (eerste keer: 3); foto is een skelet tot alles geladen is
+            var herCache = null;
+            try { herCache = JSON.parse(get('dash:her')); } catch (e) { }
+            var herN = herCache && Array.isArray(herCache.timers) ? Math.min(herCache.timers.length, 3) : 3;
+            if (herCache && herCache.name) el('herTitle').textContent = herCache.name;
+            if (herN >= 3) el('addHerTimerBtn').style.display = 'none';
+            el('herGrid').innerHTML = rep(herN, function (i) {
+                return '<div class="timer-card timer-skel" style="--tc:' + tints[(i + 1) % 4] + '">' +
+                    '<span class="timer-head"><span class="timer-number">' + line('46px') + '</span></span>' +
+                    '<span class="timer-text">' + line('88%') + '</span>' +
+                    '<span class="timer-meta">' + line('64%') + '</span>' +
+                    '<span class="timer-meta">' + line('52%') + '</span></div>';
+            });
+
+            // To-do: aantal van de vorige keer (dashboard.js toont de bewaarde lijst meteen)
+            var todoN = 4;
+            try { var cached = JSON.parse(get('dash:todos')); if (Array.isArray(cached)) todoN = Math.min(cached.length, 8); } catch (e) { }
+            el('todoList').innerHTML = rep(todoN, function (i) {
+                return '<div class="todo-item"><div class="todo-check sk"></div><span class="todo-text">' + line([72, 55, 84, 63][i % 4] + '%') + '</span></div>';
+            });
+
+            // Agenda: aantal placeholders van de vorige keer (eerste keer: 3)
+            var calN = 3;
+            var nextSoon = false;
+            try {
+                var calCached = JSON.parse(get('dash:calendar'));
+                if (Array.isArray(calCached)) {
+                    calN = Math.min(calCached.length, 4);
+                    var nowMs = Date.now();
+                    nextSoon = calCached.some(function (e) { return e.start && e.start.dateTime && (e._e || e._t + 36e5) > nowMs && e._t - nowMs <= 36e5; });
+                }
+            } catch (e) { }
+            el('calendarStrip').innerHTML = '<i class="fas fa-calendar-days" style="color:var(--accent);margin-right:0.4rem;flex-shrink:0"></i>' +
+                (nextSoon ? '<span class="cal-next sk"><i class="fas fa-hourglass-half" style="visibility:hidden"></i><span class="cal-next-when" style="visibility:hidden">Over 2u 15m</span><span class="cal-next-title" style="visibility:hidden">Afspraak titel</span></span>' : '') +
+                rep(calN, function () {
+                    return '<span class="cal-event sk"><span class="cal-event-day" style="visibility:hidden">Morgen</span>' +
+                        '<span class="cal-event-time" style="visibility:hidden">00:00</span>' +
+                        '<span class="cal-event-title" style="visibility:hidden">Afspraak titel</span></span>';
+                });
+
+            // Eerder ingelogd? Toon het skelet meteen i.p.v. eerst een spinner
+            try {
+                var known = false;
+                for (var k = 0; k < localStorage.length; k++) {
+                    if (localStorage.key(k).indexOf('firebase:authUser:') === 0) known = true;
+                }
+                if (known) {
+                    el('loading').style.display = 'none';
+                    el('dashboard').style.display = 'block';
+                }
+            } catch (e) { }
+        })();
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/ical.js@1.5.0/build/ical.min.js"></script>
+    <script src="js/dashboard.js?v=41"></script>
+    <script src="js/dashboard-nieuw.js?v=1"></script>
+</body>
+
+</html>
