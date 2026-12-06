@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="css/bootstrap.css">
-    <link rel="stylesheet" href="css/dashboard.css?v=38">
+    <link rel="stylesheet" href="css/dashboard.css?v=39">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700&display=swap">
     <link rel="icon" href="img/logo.png" type="image/png">
@@ -193,7 +193,6 @@
                         <h2><span id="herIcon" class="me-2"><i class="fas fa-heart"></i></span><span id="herTitle">Tatjana</span></h2>
                         <div class="d-flex gap-2">
                             <button id="herEditBtn" class="btn-icon" title="Bewerken" aria-label="Bewerken"><i class="fas fa-pen"></i></button>
-                            <button id="addHerTimerBtn" class="btn-icon" title="Nieuwe teller" aria-label="Nieuwe teller"><i class="fas fa-plus"></i></button>
                         </div>
                     </div>
                     <div class="her-body">
@@ -443,13 +442,11 @@
             try { herCache = JSON.parse(get('dash:her')); } catch (e) { }
             var herN = herCache && Array.isArray(herCache.timers) ? Math.min(herCache.timers.length, 3) : 3;
             if (herCache && herCache.name) el('herTitle').textContent = herCache.name;
-            if (herN >= 3) el('addHerTimerBtn').style.display = 'none';
             el('herGrid').innerHTML = rep(herN, function (i) {
-                return '<div class="timer-card timer-skel" style="--tc:' + tints[(i + 1) % 4] + '">' +
+                return '<div class="timer-card timer-skel is-static" style="--tc:' + tints[(i + 1) % 4] + '">' +
                     '<span class="timer-head"><span class="timer-number">' + line('46px') + '</span></span>' +
-                    '<span class="timer-text">' + line('88%') + '</span>' +
-                    '<span class="timer-meta">' + line('64%') + '</span>' +
-                    '<span class="timer-meta">' + line('52%') + '</span></div>';
+                    '<span class="timer-meta">' + line('40%') + '</span>' +
+                    '<span class="timer-text">' + line('88%') + '</span></div>';
             });
 
             // To-do: aantal van de vorige keer (dashboard.js toont de bewaarde lijst meteen)
@@ -498,7 +495,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/ical.js@1.5.0/build/ical.min.js"></script>
-    <script src="js/dashboard.js?v=46"></script>
+    <script src="js/dashboard.js?v=47"></script>
     <script src="js/sounds.js?v=2"></script>
 </body>
 

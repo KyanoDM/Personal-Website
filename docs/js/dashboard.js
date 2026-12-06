@@ -1646,7 +1646,7 @@
     }
 
     // Eén tellerkaart (klik = bewerken)
-    function timerCardHtml(t, i, today) {
+    function timerCardHtml(t, i, today, simple) {
         var target = parseDate(t.date);
         var diff = Math.round((today - target) / 86400000);
         var abs = Math.abs(diff);
@@ -1655,6 +1655,13 @@
             : '<span class="timer-number">' + abs + '</span>';
         var emoji = t.emoji ? '<span class="timer-emoji">' + escapeHtml(t.emoji) + '</span>' : '';
         var text = t.text ? '<span class="timer-text">' + escapeHtml(t.text) + '</span>' : '';
+        // Vaste, simpele kaart (bij "Voor haar"): alleen aantal, eenheid en naam; niet aanklikbaar
+        if (simple) {
+            var short = diff === 0 ? '' : '<span class="timer-meta">' + (abs === 1 ? 'dag' : 'dagen') + (diff < 0 ? ' te gaan' : '') + '</span>';
+            return '<div class="timer-card is-static" style="--tc:' + TIMER_COLORS[i % TIMER_COLORS.length] + '"' +
+                ' title="' + escapeHtml(parseDate(t.date).getDate() + ' ' + TIMER_MONTHS[parseDate(t.date).getMonth()] + ' ' + parseDate(t.date).getFullYear()) + '">' +
+                '<span class="timer-head">' + number + emoji + '</span>' + short + text + '</div>';
+        }
         var dateLabel = target.getDate() + ' ' + TIMER_MONTHS[target.getMonth()] + ' ' + target.getFullYear();
         var unit = diff === 0 ? '' :
             '<span class="timer-unit">' + (abs === 1 ? 'dag' : 'dagen') + (diff > 0 ? ' sinds' : ' te gaan') + '</span> · ';
@@ -1742,16 +1749,10 @@
         _herRenderedDay = formatDate(new Date());
         document.getElementById('herTitle').textContent = her.name || 'Tatjana';
         document.getElementById('herIcon').innerHTML = her.icon ? escapeHtml(her.icon) : '<i class="fas fa-heart"></i>';
-        document.getElementById('addHerTimerBtn').style.display = her.timers.length >= TIMER_MAX ? 'none' : '';
         saveDashCache('her', her);
         renderHerMini();
-        if (!her.timers.length) {
-            grid.innerHTML = '<button type="button" class="timer-empty" id="herEmpty">' +
-                '<i class="fas fa-plus"></i>Voeg een teller toe</button>';
-            return;
-        }
         var today = todayMidnight();
-        grid.innerHTML = her.timers.map(function (t, i) { return timerCardHtml(t, i + 1, today); }).join('');
+        grid.innerHTML = her.timers.map(function (t, i) { return timerCardHtml(t, i + 1, today, true); }).join('');
     }
 
     function shortDate(d) {
@@ -1767,18 +1768,17 @@
         var next = new Date(today.getFullYear(), HER_BIRTHDAY.month - 1, HER_BIRTHDAY.day);
         if (next < today) next = new Date(today.getFullYear() + 1, HER_BIRTHDAY.month - 1, HER_BIRTHDAY.day);
         var left = Math.round((next - today) / 86400000);
-        var birthday = '<span class="her-chip"><span class="her-chip-emoji">\uD83C\uDF82</span>' +
-            '<span>' + (left === 0 ? '<b>Vandaag jarig!</b>' : 'Jarig over <b>' + left + '</b> ' + (left === 1 ? 'dag' : 'dagen')) +
-            ' <span class="her-chip-dim">\u00B7 ' + shortDate(next) + '</span></span></span>';
+        // Zo kort mogelijk: alleen een icoon en een getal. De details staan in de tooltip.
+        var birthday = '<span class="her-chip" title="Jarig op ' + shortDate(next) + '"><span class="her-chip-emoji">\uD83C\uDF82</span>' +
+            '<span>' + (left === 0 ? '<b>Vandaag!</b>' : '<b>' + left + '</b> ' + (left === 1 ? 'dag' : 'dagen')) + '</span></span>';
 
         var last = her.flowers.length ? her.flowers.slice().sort().pop() : null;
         var ago = last ? Math.round((today - parseDate(last)) / 86400000) : null;
         var nudge = ago === null || ago >= FLOWERS_NUDGE_DAYS;
-        var flowers = '<button type="button" class="her-chip' + (nudge ? ' is-nudge' : '') + '" id="herFlowers" title="Bloemen invullen">' +
+        var flowers = '<button type="button" class="her-chip' + (nudge ? ' is-nudge' : '') + '" id="herFlowers" title="' +
+            (last ? 'Laatste bloemen: ' + shortDate(parseDate(last)) + ' (klik om te noteren)' : 'Bloemen invullen') + '">' +
             '<span class="her-chip-emoji">\uD83D\uDC90</span>' +
-            '<span>' + (ago === null ? 'Bloemen invullen' :
-                ago === 0 ? 'Vandaag bloemen gegeven' : '<b>' + ago + '</b> ' + (ago === 1 ? 'dag' : 'dagen') + ' geleden') +
-            (nudge ? ' <span class="her-chip-nudge">\u00B7 tijd voor nieuwe</span>' : '') + '</span></button>';
+            '<span>' + (ago === null ? 'Invullen' : ago === 0 ? '<b>Vandaag</b>' : '<b>' + ago + '</b> ' + (ago === 1 ? 'dag' : 'dagen')) + '</span></button>';
         box.innerHTML = birthday + flowers;
     }
 
@@ -1996,7 +1996,6 @@
     }
 
     document.getElementById('addTimerBtn').addEventListener('click', function () { openTimerModal(null, 'own'); });
-    document.getElementById('addHerTimerBtn').addEventListener('click', function () { openTimerModal(null, 'her'); });
 
     document.getElementById('timerGrid').addEventListener('click', function (e) {
         var card = e.target.closest('.timer-card');
@@ -2005,9 +2004,8 @@
     });
 
     document.getElementById('herGrid').addEventListener('click', function (e) {
-        var card = e.target.closest('.timer-card');
-        if (card) { openTimerModal(card.dataset.id, 'her'); return; }
-        if (e.target.closest('#herEmpty')) openTimerModal(null, 'her');
+        // De tellers bij "Voor haar" zijn vast en niet meer te bewerken
+        return;
     });
 
     document.getElementById('confirmTimer').addEventListener('click', function () {
