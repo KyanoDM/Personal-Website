@@ -665,8 +665,14 @@
 
         var col = 0;
         var lastMonth = null;
+        // De week die hierboven in het rooster staat (maandag), zodat die in de geschiedenis gemarkeerd wordt
+        var shownMonday = formatDate(getWeekDays(currentWeekOffset)[0]);
 
         while (d <= end) {
+            // Elke kolom begint op een maandag: omlijsting om de getoonde week
+            if (formatDate(d) === shownMonday) {
+                cells += '<div class="heatmap-week" aria-hidden="true" style="grid-column:' + (col + 1) + ';grid-row:1 / 8"></div>';
+            }
             if (d.getMonth() !== lastMonth) {
                 months += '<span style="grid-column:' + (col + 1) + '">' + MONTH_NAMES_SHORT[d.getMonth()] + '</span>';
                 lastMonth = d.getMonth();
