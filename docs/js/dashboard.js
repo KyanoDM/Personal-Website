@@ -1657,9 +1657,10 @@
         var text = t.text ? '<span class="timer-text">' + escapeHtml(t.text) + '</span>' : '';
         // Vaste, simpele kaart (bij "Voor haar"): alleen aantal, eenheid en naam; niet aanklikbaar
         if (simple) {
-            var short = diff === 0 ? '' : '<span class="timer-meta">' + (abs === 1 ? 'dag' : 'dagen') + (diff < 0 ? ' te gaan' : '') + '</span>';
-            return '<div class="timer-card is-static" style="--tc:' + TIMER_COLORS[i % TIMER_COLORS.length] + '"' +
-                ' title="' + escapeHtml(parseDate(t.date).getDate() + ' ' + TIMER_MONTHS[parseDate(t.date).getMonth()] + ' ' + parseDate(t.date).getFullYear()) + '">' +
+            // Heel kleine regel: eenheid en de datum verkort (bv. "dagen · 1/12/26")
+            var shortDate = target.getDate() + '/' + (target.getMonth() + 1) + '/' + String(target.getFullYear()).slice(-2);
+            var short = '<span class="timer-meta">' + (diff === 0 ? '' : (abs === 1 ? 'dag' : 'dagen') + (diff < 0 ? ' te gaan' : '') + ' · ') + shortDate + '</span>';
+            return '<div class="timer-card is-static" style="--tc:' + TIMER_COLORS[i % TIMER_COLORS.length] + '">' +
                 '<span class="timer-head">' + number + emoji + '</span>' + short + text + '</div>';
         }
         var dateLabel = target.getDate() + ' ' + TIMER_MONTHS[target.getMonth()] + ' ' + target.getFullYear();
