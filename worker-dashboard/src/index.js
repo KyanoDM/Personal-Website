@@ -355,6 +355,8 @@ async function handleGetGoals(env, url) {
             // Doelen met dezelfde groepsnaam (bv. Calisthenics) worden onder één kop getoond
             group: (p.Groep?.rich_text || []).map((t) => t.plain_text).join('').trim(),
             history: history[page.id] || [],
+            // Eigen volgorde op de website (1 = bovenaan)
+            order: numberOf(p.Volgorde),
         };
     }));
     return json({ goals });

@@ -2298,7 +2298,19 @@
                 items.push(g);
             }
         });
+        items.forEach(function (it) {
+            if (it.children) it.children.sort(function (a, b) {
+                var x = itemOrder(a), y = itemOrder(b);
+                return x === y ? 0 : (x < y ? -1 : 1);
+            });
+        });
         return items;
+    }
+
+    // Een groep staat op de plek van zijn laagste nummer; geen nummer = Infinity
+    function itemOrder(it) {
+        if (it.children) return Math.min.apply(null, it.children.map(itemOrder));
+        return typeof it.order === 'number' ? it.order : Infinity;
     }
 
     function itemProgress(it) {
@@ -2340,9 +2352,13 @@
         // Balk: elk soort doel telt voor het deel dat af is (1 van 4 onderdelen = 25% van die groep)
         var progress = items.reduce(function (sum, it) { return sum + itemProgress(it); }, 0);
         var pct = items.length ? Math.round(progress / items.length * 100) : 0;
-        // Groepen en doelen met subdoelen onderaan (zet 'concat' om voor bovenaan)
+        // Eerst alles met een nummer in de Notion-kolom 'Volgorde' (1 = bovenaan).
+        // Zonder nummer: daaronder, met groepen en doelen met subdoelen als laatste.
         var isBig = function (it) { return !!it.children || !!(it.subgoals && it.subgoals.length); };
-        var ordered = items.filter(function (it) { return !isBig(it); }).concat(items.filter(isBig));
+        var numbered = items.filter(function (it) { return itemOrder(it) !== Infinity; })
+            .sort(function (a, b) { return itemOrder(a) - itemOrder(b); });
+        var rest = items.filter(function (it) { return itemOrder(it) === Infinity; });
+        var ordered = numbered.concat(rest.filter(function (it) { return !isBig(it); }), rest.filter(isBig));
         document.getElementById('goalsTitle').textContent = 'Doelen ' + GOALS_YEAR;
         document.getElementById('goalsCount').textContent = done + ' van ' + items.length;
         document.getElementById('goalsBarFill').style.width = pct + '%';
