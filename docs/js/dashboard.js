@@ -2227,19 +2227,15 @@
         return g.status === 'Gehaald' ? 1 : 0;
     }
 
-    // Klein lijntje van alle eerdere updates
-    function sparkline(g) {
+    // Lijst van eerdere invoer, nieuwste bovenaan
+    function historyHtml(g) {
         var h = g.history || [];
-        if (h.length < 2) return '';
-        var vals = h.map(function (x) { return x.v; });
-        var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
-        var span = max - min || 1;
-        var pts = h.map(function (x, i) {
-            return (i / (h.length - 1) * 100).toFixed(1) + ',' + (22 - (x.v - min) / span * 20).toFixed(1);
-        }).join(' ');
-        return '<svg class="goal-spark" viewBox="0 0 100 24" preserveAspectRatio="none" role="img" aria-label="Verloop: ' +
-            h.length + ' updates, van ' + escapeHtml(fmtValue(g, vals[0])) + ' naar ' + escapeHtml(fmtValue(g, vals[vals.length - 1])) + '">' +
-            '<polyline points="' + pts + '"></polyline></svg>';
+        if (!h.length) return '';
+        return '<ul class="goal-history" aria-label="Eerdere waarden">' + h.slice().reverse().map(function (x) {
+            var d = parseDate(x.d);
+            return '<li><span>' + escapeHtml(shortDate(d) + ' ' + d.getFullYear()) + '</span>' +
+                '<strong>' + escapeHtml(fmtValue(g, x.v)) + '</strong></li>';
+        }).join('') + '</ul>';
     }
 
     // Welke doelen zijn opengeklapt (blijft bewaard als de lijst opnieuw getekend wordt)
@@ -2270,7 +2266,7 @@
             '<form class="goal-form" data-goal="' + g.id + '" autocomplete="off">' +
             '<input class="dash-input goal-input" type="text" inputmode="' + (g.format === 'tijd' ? 'text' : 'decimal') + '" placeholder="' + escapeHtml(hint) + '" aria-label="Nieuwe waarde voor ' + escapeHtml(g.title) + '">' +
             '<button class="btn-accent goal-save" type="submit" title="Opslaan" aria-label="Waarde opslaan"><i class="fas fa-check"></i></button>' +
-            '</form></div>' + sparkline(g) + '</div></div></div>';
+            '</form></div>' + historyHtml(g) + '</div></div></div>';
     }
 
     function goalStatusOf(g) {
