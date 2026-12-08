@@ -1865,7 +1865,7 @@
         var list = her.flowers.slice().sort().reverse().slice(0, 5);
         document.getElementById('flowersHistory').innerHTML = list.map(function (d) {
             return '<div class="flower-row"><span>' + escapeHtml(shortDate(parseDate(d)) + ' ' + parseDate(d).getFullYear()) + '</span>' +
-                '<button type="button" class="her-thumb-del flower-del" data-date="' + escapeHtml(d) + '" title="Verwijder">&times;</button></div>';
+                '<button type="button" class="flower-del" data-date="' + escapeHtml(d) + '" title="Verwijder deze datum" aria-label="Verwijder deze datum"><i class="fas fa-trash-can" aria-hidden="true"></i></button></div>';
         }).join('');
     }
 

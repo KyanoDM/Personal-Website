@@ -2020,16 +2020,39 @@ button.her-chip:hover {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0.3rem 0.5rem;
+    padding: 0.15rem 0.25rem 0.15rem 0.7rem;
     border-radius: 8px;
     background: var(--bg-input);
     font-size: 0.78rem;
 }
 
-.flower-del {
-    position: static;
-    background: rgba(var(--ink), 0.12);
+.flower-del,
+.flower-close {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
     color: var(--text-dim);
+    cursor: pointer;
+}
+
+.flower-del:hover,
+.flower-close:hover {
+    background: rgba(var(--ink), 0.12);
+}
+
+.flower-del:hover {
+    color: #f87171;
+}
+
+.flower-close {
+    font-size: 1rem;
 }
 
 .her-thumbs {
