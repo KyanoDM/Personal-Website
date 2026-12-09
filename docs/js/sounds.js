@@ -45,11 +45,53 @@
         osc.stop(t0 + dur + 0.03);
     }
 
+    // Zachte "woesj": gefilterde ruis waarvan de klank omhoog of omlaag glijdt
+    var noiseBuffer = null;
+    function whoosh(o) {
+        var c = audio();
+        if (!c) return;
+        if (!noiseBuffer) {
+            noiseBuffer = c.createBuffer(1, c.sampleRate, c.sampleRate);
+            var data = noiseBuffer.getChannelData(0);
+            for (var i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+        }
+        var t0 = c.currentTime + (o.at || 0);
+        var src = c.createBufferSource();
+        var filter = c.createBiquadFilter();
+        var g = c.createGain();
+        src.buffer = noiseBuffer;
+        filter.type = 'bandpass';
+        filter.Q.value = 1.1;
+        filter.frequency.setValueAtTime(o.from, t0);
+        filter.frequency.exponentialRampToValueAtTime(o.to, t0 + o.dur);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(o.vol || 0.2, t0 + o.dur * 0.45);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + o.dur);
+        src.connect(filter);
+        filter.connect(g);
+        g.connect(master);
+        src.start(t0);
+        src.stop(t0 + o.dur + 0.02);
+    }
+
     function buzz(ms) {
         try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { }
     }
 
     var SOUNDS = {
+        // Blokken draaien weg: woesj omlaag met een zachte, doffe landing
+        hide: function () {
+            whoosh({ from: 2600, to: 320, dur: 0.42, vol: 0.5 });
+            tone({ freq: 190, to: 95, dur: 0.14, at: 0.32, vol: 0.16 });
+            buzz(10);
+        },
+        // Blokken komen terug: woesj omhoog met een licht "tink"
+        reveal: function () {
+            whoosh({ from: 320, to: 2800, dur: 0.4, vol: 0.45 });
+            tone({ freq: 1174.7, dur: 0.22, at: 0.3, vol: 0.07 });
+            tone({ freq: 1760, dur: 0.18, at: 0.34, vol: 0.04 });
+            buzz(10);
+        },
         // Vinkje: korte stijgende "pop"
         check: function () {
             tone({ freq: 520, to: 900, dur: 0.1, vol: 0.15 });

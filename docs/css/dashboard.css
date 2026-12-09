@@ -2547,3 +2547,6 @@ select:focus-visible,
 /* Het thema plakt een "x" op aangevinkte vakjes en verschuift ::before: hier uitzetten */
 .focus-check::after, .focus-check:checked::after { content: none; display: none; }
 .focus-check::before, .focus-check:focus::before { position: static; margin: 0; border: 0; border-radius: 0; box-shadow: none; }
+
+/* Een draaiend blok steekt even een paar pixels uit: geen horizontale scrollbalk laten flitsen */
+.dashboard-body { overflow-x: hidden; }

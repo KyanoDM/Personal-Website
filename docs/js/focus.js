@@ -127,7 +127,7 @@
             on = !on;
             save();
             paintButton();
-            if (window.dashSound) window.dashSound.play('toggle');
+            if (window.dashSound) window.dashSound.play(on ? 'hide' : 'reveal');
             apply();
         });
         var openSettings = document.getElementById('openSettings');
