@@ -100,7 +100,7 @@
             label.className = 'focus-option';
             var input = document.createElement('input');
             input.type = 'checkbox';
-            input.className = 'form-check-input';
+            input.className = 'focus-check';
             input.checked = chosen.indexOf(p[0]) >= 0;
             input.addEventListener('change', function () {
                 chosen = chosen.filter(function (id) { return id !== p[0]; });
