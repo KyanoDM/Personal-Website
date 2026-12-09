@@ -36,10 +36,12 @@
 
     var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var busy = {};   // blokken die op dit moment aan het draaien zijn
+    // Telefoon of tablet: daar bestaat deze modus niet (zelfde regel als in dashboard.css)
+    var phone = window.matchMedia('(max-width: 640px), (hover: none) and (pointer: coarse)');
 
     // Moet dit blok nu weg zijn? Wordt telkens opnieuw gevraagd, zodat snel klikken altijd goed eindigt.
     function wanted(id) {
-        return on && chosen.indexOf(id) >= 0;
+        return !phone.matches && on && chosen.indexOf(id) >= 0;
     }
 
     // Draai een blok: eerst tot op zijn kant, dan wisselen voor- en achterkant, dan draait het verder
@@ -135,6 +137,9 @@
 
         paintButton();
         buildSettings();
+        // Venster van grootte veranderd (breed of smal): meteen mee omschakelen
+        if (phone.addEventListener) phone.addEventListener('change', apply);
+        window.addEventListener('resize', apply);   // vangt ook gevallen waar 'change' niet afgaat
 
         // Bij het openen: pas draaien als het dashboard echt in beeld is (dus na het inloggen)
         function whenVisible() {

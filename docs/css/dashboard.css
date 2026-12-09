@@ -2481,9 +2481,9 @@ select:focus-visible,
 .focus-label { font-size: 0.75rem; font-weight: 600; }
 .focus-btn.is-active,
 .focus-btn.is-active:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-@media (max-width: 640px) {
-    .focus-btn { padding: 0; width: 28px; }
-    .focus-label { display: none; }
+/* Enkel op de pc: niet op telefoon of tablet (aanraakscherm) */
+@media (max-width: 640px), (hover: none) and (pointer: coarse) {
+    .focus-btn, #focusGroup { display: none !important; }
 }
 
 /* Omgedraaid blok: de inhoud is weg, je ziet de "achterkant" (de grootte blijft gelijk) */
@@ -2550,3 +2550,9 @@ select:focus-visible,
 
 /* Een draaiend blok steekt even een paar pixels uit: geen horizontale scrollbalk laten flitsen */
 .dashboard-body { overflow-x: hidden; }
+
+/* Gsm/tablet: nooit iets omgedraaid, ook niet als een venster net pas smal is gemaakt (moet na de regels hierboven staan) */
+@media (max-width: 640px), (hover: none) and (pointer: coarse) {
+    .dash-section.is-flipped > * { visibility: visible; }
+    .dash-section.is-flipped::after { display: none; }
+}
