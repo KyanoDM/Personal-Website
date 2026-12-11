@@ -1299,6 +1299,19 @@
         menu.addEventListener('click', function () { setOpen(false); });
         document.addEventListener('click', function (e) { if (!menu.contains(e.target)) setOpen(false); });
     })();
+
+    // Snelkoppelingen in de header (pc): uitklapmenu, dicht bij kiezen, buiten klikken of Escape
+    (function () {
+        var panel = document.getElementById('linksPanel'), btn = document.getElementById('linksToggle');
+        function setOpen(open) {
+            panel.classList.toggle('open', open);
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+        btn.addEventListener('click', function (e) { e.stopPropagation(); setOpen(!panel.classList.contains('open')); });
+        panel.addEventListener('click', function () { setOpen(false); });
+        document.addEventListener('click', function (e) { if (!panel.contains(e.target)) setOpen(false); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+    })();
     document.getElementById('closeSettings').addEventListener('click', closeSettingsPanel);
     document.getElementById('settingsOverlay').addEventListener('click', closeSettingsPanel);
 

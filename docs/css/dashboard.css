@@ -2115,6 +2115,65 @@ button.her-chip:hover {
     display: none;
 }
 
+/* Snelkoppelingen (pc): één knop die een lijstje uitklapt */
+.links-menu {
+    position: relative;
+}
+
+.links-panel {
+    display: none;
+    position: absolute;
+    top: calc(100% + 0.4rem);
+    right: 0;
+    z-index: 50;
+    min-width: 14.5rem;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.4rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.links-panel.open {
+    display: flex;
+}
+
+.links-panel .btn-icon {
+    width: 100%;
+    height: auto;
+    justify-content: flex-start;
+    gap: 0.7rem;
+    padding: 0.6rem 0.75rem;
+    border: none;
+    background: transparent;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 500;
+    line-height: 1.2;
+    text-align: left;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.links-panel .btn-icon i {
+    width: 1.1rem;
+    margin: 0;
+    text-align: center;
+    color: var(--text-dim);
+}
+
+.links-panel .menu-label {
+    display: inline;
+}
+
+.links-panel .btn-icon:hover {
+    background: var(--bg-hover);
+    color: var(--text);
+}
+
 @media (max-width: 640px) {
     .dashboard-header {
         position: relative;
@@ -2122,6 +2181,17 @@ button.her-chip:hover {
 
     .header-menu-btn {
         display: flex;
+    }
+
+    /* Mobiel: geen aparte knop, de snelkoppelingen staan gewoon in het menu */
+    .links-toggle {
+        display: none;
+    }
+
+    .links-menu,
+    .links-panel,
+    .links-panel.open {
+        display: contents;
     }
 
     .header-menu {
