@@ -2593,11 +2593,9 @@
         if (month.weight) html += '<span class="gym-stat"><i class="fas fa-weight-scale me-1"></i>' + month.weight + ' kg</span>';
         if (month.gymVisits) html += '<span class="gym-stat"><i class="fas fa-calendar-check me-1"></i>' + month.gymVisits + ' bezoeken</span>';
         if (month.rating) {
-            html += '<span class="gym-stat gym-rating">';
-            for (var i = 0; i < 5; i++) {
-                html += i < month.rating ? '★' : '☆';
-            }
-            html += '</span>';
+            // Rating loopt van 1 tot 10 (zoals in de Gym Progress app zelf)
+            html += '<span class="gym-stat gym-rating" title="Rating"><i class="fas fa-star me-1"></i>' +
+                escapeHtml(String(month.rating)) + '/10</span>';
         }
         html += '</div>';
         if (month.description) {
