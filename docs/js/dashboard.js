@@ -2590,8 +2590,6 @@
         html += '<div class="gym-progress-info">';
         html += '<div class="gym-progress-title">' + escapeHtml(monthName + ' ' + (month.year || '')) + '</div>';
         html += '<div class="gym-progress-stats">';
-        if (month.weight) html += '<span class="gym-stat"><i class="fas fa-weight-scale me-1"></i>' + month.weight + ' kg</span>';
-        if (month.gymVisits) html += '<span class="gym-stat"><i class="fas fa-calendar-check me-1"></i>' + month.gymVisits + ' bezoeken</span>';
         if (month.rating) {
             // Rating loopt van 1 tot 10 (zoals in de Gym Progress app zelf), getoond als 5 sterren met halve sterren: 9 = 4,5 ster
             var halves = Math.max(0, Math.min(10, Math.round(Number(month.rating) || 0)));
