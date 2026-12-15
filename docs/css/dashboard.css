@@ -1408,6 +1408,9 @@ input::placeholder,
 
 .gym-rating {
     color: #f59e0b;
+    display: inline-flex;
+    gap: 2px;
+    font-size: 0.7rem;
 }
 
 .gym-progress-desc {

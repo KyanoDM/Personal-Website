@@ -2593,9 +2593,14 @@
         if (month.weight) html += '<span class="gym-stat"><i class="fas fa-weight-scale me-1"></i>' + month.weight + ' kg</span>';
         if (month.gymVisits) html += '<span class="gym-stat"><i class="fas fa-calendar-check me-1"></i>' + month.gymVisits + ' bezoeken</span>';
         if (month.rating) {
-            // Rating loopt van 1 tot 10 (zoals in de Gym Progress app zelf)
-            html += '<span class="gym-stat gym-rating" title="Rating"><i class="fas fa-star me-1"></i>' +
-                escapeHtml(String(month.rating)) + '/10</span>';
+            // Rating loopt van 1 tot 10 (zoals in de Gym Progress app zelf), getoond als 5 sterren met halve sterren: 9 = 4,5 ster
+            var halves = Math.max(0, Math.min(10, Math.round(Number(month.rating) || 0)));
+            var stars = '';
+            for (var i = 1; i <= 5; i++) {
+                stars += halves >= i * 2 ? '<i class="fas fa-star"></i>' :
+                    (halves === i * 2 - 1 ? '<i class="fas fa-star-half-stroke"></i>' : '<i class="far fa-star"></i>');
+            }
+            html += '<span class="gym-stat gym-rating" title="Rating ' + halves + '/10" aria-label="Rating ' + halves + ' van 10">' + stars + '</span>';
         }
         html += '</div>';
         if (month.description) {
